@@ -1,4 +1,4 @@
-# ClientTune <img src="docs/assets/app.ico" width="48" height="48" alt="ClientTune 图标">
+# <img src="docs/assets/app.ico" width="48" height="48" alt="ClientTune 图标"> ClientTune 
 
 ![ClientTune 品牌图](docs/assets/ClientTune-1280x640.png)
 
