@@ -1,5 +1,5 @@
 <h1 align="center"><img src="docs/assets/app.ico" width="32" height="32" alt="ClientTune 图标"> ClientTune</h1>
-
+![ClientTune 品牌图](docs/assets/ClientTune-1280x320.png)
 ClientTune 是一个本地离线的 Windows 桌面工具，用于维护《英雄联盟》客户端与 WeGame 环境：安全清理日志、缓存、旧备份和可选组件，并提供可还原的保护机制、游戏调优与本地诊断。
 ## 功能特性
 
