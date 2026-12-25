@@ -17,7 +17,7 @@ ClientTune 是一个本地离线的 Windows 桌面工具，用于维护《英雄
 
 ## 构建与运行
 
-本项目**只发布、只上传自包含单文件版本**：artifacts\publish\win-x64\ClientTune.exe。它同时包含图形界面与命令行入口，不需要附带其他 DLL 或安装 .NET 运行时。
+本项目**只发布、只上传自包含单文件版本**。它同时包含图形界面与命令行入口，不需要附带其他 DLL 或安装 .NET 运行时。
 
 ### 获取源码并运行测试
 
@@ -36,7 +36,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\publish.ps1
 .\artifacts\publish\win-x64\ClientTune.exe --version
 ```
 
-预期输出版本：ClientTune 1.0。发布产物仅为上述单个 exe。首次运行会将原生库解压到临时目录；若 TEMP 不可写，可将环境变量 DOTNET_BUNDLE_EXTRACT_BASE_DIR 指向可写目录。
+首次运行会把原生库解压到临时目录；若 TEMP 不可写，可把环境变量 DOTNET_BUNDLE_EXTRACT_BASE_DIR 指向可写目录。
 
 ### 启动
 
@@ -48,21 +48,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\publish.ps1
 2. **选择清理项**：推荐项默认勾选，可用「全选推荐」「取消全选」调整；可选组件与可执行组件默认不选，勾选时需逐项确认。客户端或平台运行期间高风险项不可选，受保护项只展示。
 3. **预览并清理**：点「先看预览」核对计划，再点「清理所选内容」，在确认框检查条目、路径和影响后开始。被占用或受保护的内容会跳过；执行中可停止，已移入恢复中心的文件仍可还原。
 4. **还原文件**：在「恢复中心」按批次逐项或全部还原。原位置有同名内容时选择「还原到备用路径」或跳过；确认不再需要时才使用「永久清空…」，该操作不可恢复。
-5. **调优**：在「全屏优化」点「开始优化」或「关闭禁用全屏优化」；在「设置锁定」点「立即锁定」或「解锁」。界面默认使用 D:\Game\WeGameApps\英雄联盟 下的对应目录；锁定只改只读属性，不备份或改写设置内容。
+5. **调优**：在「全屏优化」点「开始优化」或「关闭禁用全屏优化」；在「设置锁定」点「立即锁定」或「解锁」。   锁定只改只读属性，不备份或改写设置内容。
 6. **设置与排查**：在「设置」调整保管位置、保存操作日志、查看或筛选记录，按需导出诊断报告。数据默认位于 %LOCALAPPDATA%\ClientTune\，保管位置默认为程序同目录的 ClientTune-Quarantine（不可写时改用 %LOCALAPPDATA%\ClientTune\Quarantine）。清除本机日志与缓存不会删除设置、恢复中心或游戏文件。
 
 命令行常用示例（完整参数见 --help）：
 
 ```powershell
-ClientTune.exe --dryrun --json                  # 只读预演
-ClientTune.exe --apply --wegame                # 仅执行 Tier 0/1
-ClientTune.exe --restore=操作Id --apply --json # 不带 --apply 只预览
-ClientTune.exe --report --json                 # 最近一次报告
+ClientTune.exe --dryrun --json
+ClientTune.exe --apply --wegame
+ClientTune.exe --restore=操作Id --apply --json
+ClientTune.exe --report --json
 ClientTune.exe --disable-fullscreen-optimizations --json
 ClientTune.exe --lock-game-settings --json
 ```
-
-CLI 不执行 Tier 2/3；调优模块不能与清理或还原参数混用，且仅支持禁用全屏优化和锁定。恢复默认、解锁及高风险组件请在图形界面操作。退出码：0 成功，1 失败，2 参数错误，3 未找到或根校验失败，4 权限／隔离区问题，5 用户取消，6 还原冲突。
 
 ## 项目结构
 
@@ -104,4 +102,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Configuration R
 
 ## 许可证
 
-本项目采用的开源许可证：<MIT>。
+本项目采用的开源许可证：< MIT >。
