@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ClientTune.App</RootNamespace>
+    <AssemblyName>ClientTune</AssemblyName>
+    <AssemblyTitle>ClientTune · 英雄联盟客户端调优工具</AssemblyTitle>
+    <Product>ClientTune</Product>
+    <Company>ClientTune</Company>
+    <Description>ClientTune：英雄联盟客户端调优工具，本地清理、全屏优化、设置锁定与文件还原。</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ClientTune.Core\ClientTune.Core.csproj" />
+    <ProjectReference Include="..\ClientTune.Infrastructure\ClientTune.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

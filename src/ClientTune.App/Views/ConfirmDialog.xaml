@@ -1,0 +1,73 @@
+<Window x:Class="ClientTune.App.Views.ConfirmDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:ClientTune.App.Converters"
+        Style="{StaticResource DialogWindow}"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Foreground="{DynamicResource Brush.Text.Primary}" FontFamily="{DynamicResource Font.Family}"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" SnapsToDevicePixels="True" ShowInTaskbar="False"
+        Title="确认"
+        Width="740" MinWidth="580" MinHeight="300" MaxHeight="780" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize">
+    <!-- 外壳由 App 级 DialogWindow 样式提供：透明外缘、24 圆角墨白渐变底、外投影、46px 品牌标题栏与圆角关闭按钮。本文件只保留确认内容布局。 -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="58" ResizeBorderThickness="9" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Window.Resources>
+        <conv:PositiveBoolToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVis"/>
+    </Window.Resources>
+
+    <!-- 内容区左右边距 30，与主窗口工作区一致；卡片、标签、勾选条、按钮均复用共享样式。 -->
+    <Grid Margin="30,10,30,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 标题区：小标签 + 大标题 + 副标题，与主窗口页头同层级。 -->
+        <StackPanel Grid.Row="0">
+            <TextBlock Text="请确认" Style="{StaticResource Text.Eyebrow}"/>
+            <TextBlock Text="{Binding HeaderText}" Style="{StaticResource Text.Title}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" Text="{Binding SummaryText}" Style="{StaticResource Text.Subtitle}" Margin="0,10,0,0"/>
+
+        <!-- 待确认条目：复用只读 ItemCard 底板，无悬停或选中反馈。 -->
+        <ScrollViewer Grid.Row="2" MaxHeight="350" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,14,0,0" Visibility="{Binding HasRows}">
+            <ItemsControl ItemsSource="{Binding Rows}" Margin="0,0,6,0">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource ItemCard}">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource Text.CardTitle}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                    <Border Style="{StaticResource TagAccent}" Margin="9,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding TierLabel}" Style="{StaticResource Text.Tag}"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding Path}" Style="{StaticResource Text.Code}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                <TextBlock Text="{Binding Consequence}" Style="{StaticResource Text.Secondary}" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding Note}" Style="{StaticResource Text.Help}" Foreground="{DynamicResource Brush.Warning}" Margin="0,5,0,0" Visibility="{Binding Note, Converter={StaticResource NullToVis}}"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- 知悉勾选：Accent.Soft 圆角提示条 + 共享 CheckBox。 -->
+        <Border Grid.Row="3" Style="{StaticResource InfoBar}" Margin="0,14,0,0" Visibility="{Binding AckVisible}">
+            <CheckBox x:Name="AckCheck" IsChecked="{Binding Acknowledged, Mode=TwoWay}" Foreground="{DynamicResource Brush.Text.Primary}" FontWeight="SemiBold"/>
+        </Border>
+
+        <!-- 操作区：次按钮（白底描边）在左，主按钮（墨色）在右，与主窗口页脚一致。 -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button x:Name="CancelButton" Content="取消" IsCancel="True" Style="{StaticResource ButtonBase}" MinWidth="94" Margin="0,0,10,0"/>
+            <Button x:Name="OkButton" Content="确认" IsDefault="True" Click="Ok_Click" Style="{StaticResource ButtonPrimary}" MinWidth="112"/>
+        </StackPanel>
+    </Grid>
+</Window>

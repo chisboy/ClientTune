@@ -1,0 +1,288 @@
+<Window x:Class="ClientTune.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ClientTune · 英雄联盟客户端调优工具"
+        Width="1280" Height="840" MinWidth="1200" MinHeight="780"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="True" ResizeMode="CanResize"
+        Background="Transparent"
+        Foreground="{DynamicResource Brush.Text.Primary}"
+        FontFamily="{DynamicResource Font.Family}"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Closing="Window_Closing">
+    <!-- 自绘圆角外壳：无系统标题栏、边框与原生按钮；圆角外透明区域显示投影。 -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="58" ResizeBorderThickness="9" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <!-- 外壳留白、圆角、墨白渐变、外投影均取自共享令牌，二级对话框复用。 -->
+    <Border x:Name="WindowShell" Margin="{DynamicResource Margin.Window}" CornerRadius="{DynamicResource Radius.Window}" Background="{DynamicResource Brush.Window.Surface}" Effect="{DynamicResource Shadow.Window}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 炭黑渐变侧栏：贴齐外壳左缘 -->
+            <Border x:Name="SidebarShell" Grid.Column="0" CornerRadius="24,0,0,24">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="{DynamicResource Color.Sidebar.Gradient.Start}" Offset="0"/>
+                        <GradientStop Color="{DynamicResource Color.Sidebar.Gradient.Mid}" Offset="0.52"/>
+                        <GradientStop Color="{DynamicResource Color.Sidebar.Gradient.End}" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 品牌区 -->
+                <StackPanel Grid.Row="0" Margin="24,19,22,0">
+                    <Grid Height="50">
+                        <!-- 品牌标：炭黑圆角底、暖象牙白 C 环、暖金调校指针；侧栏、标题栏与程序图标共用同一造型。 -->
+                        <Viewbox Width="50" Height="50" HorizontalAlignment="Left" Stretch="Uniform">
+                            <Border Width="28" Height="28" CornerRadius="{DynamicResource Radius.Small}" Background="{DynamicResource Brush.Text.Primary}">
+                                <Canvas Width="28" Height="28">
+                                    <Path Canvas.Left="5.5" Canvas.Top="5.5" Data="{StaticResource Icon.Brand.Ring}" Stroke="{DynamicResource Brush.Brand.Ivory}" StrokeThickness="2.15" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                    <Path Canvas.Left="5.5" Canvas.Top="5.5" Data="{StaticResource Icon.Brand.Needle}" Stroke="{DynamicResource Brush.Brand.Needle}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                </Canvas>
+                            </Border>
+                        </Viewbox>
+                        <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#232326" BorderBrush="#3D3D42" BorderThickness="1" CornerRadius="{DynamicResource Radius.Badge}" Padding="10,5">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="6" Height="6" CornerRadius="{DynamicResource Radius.Dot}" Background="#F7F7F5" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                <TextBlock Text="仅本地离线运行" Foreground="#F2F2EF" FontSize="11" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <TextBlock Text="ClientTune" Foreground="{DynamicResource Brush.Sidebar.Text}" FontSize="24" FontWeight="Bold" Margin="0,6,0,0" TextWrapping="NoWrap"/>
+                    <TextBlock Text="英雄联盟客户端调优工具" Foreground="{DynamicResource Brush.Sidebar.Text}" FontSize="13" FontWeight="SemiBold" Opacity="0.9" Margin="0,3,0,0" TextWrapping="NoWrap"/>
+                    <TextBlock Text="本地清理与调优" Foreground="{DynamicResource Brush.Sidebar.Muted}" FontSize="11.5" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <!-- 功能导航：每项附一句用途说明 -->
+                <StackPanel Grid.Row="1" Margin="0,11,0,0">
+                    <TextBlock Text="功能导航" Foreground="{DynamicResource Brush.Sidebar.Muted}" FontSize="11.5" Margin="24,0,0,10" Opacity="0.9"/>
+                    <ListBox Margin="10,0" ItemsSource="{Binding NavItems}" SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" ItemContainerStyle="{StaticResource NavItem}" Background="Transparent" BorderThickness="0">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid x:Name="NavRow">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border x:Name="NavIconBg" Width="36" Height="36" CornerRadius="12" Background="#232326" BorderBrush="#37373C" BorderThickness="1" VerticalAlignment="Center">
+                                        <Path x:Name="NavIcon" Width="20" Height="20" Stretch="Uniform" Stroke="#F7F7F5" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="NavTitle" Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="NavSubtitle" Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource Brush.Sidebar.Muted}" Margin="0,3,0,0"/>
+                                    </StackPanel>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Title}" Value="附加组件"><Setter TargetName="NavIcon" Property="Data" Value="{StaticResource Icon.Clean}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Title}" Value="恢复中心"><Setter TargetName="NavIcon" Property="Data" Value="{StaticResource Icon.Restore}"/></DataTrigger>
+                                    <!-- 子级：恢复中心缩进并缩小图标，从属于上方「附加组件」。 -->
+                                    <DataTrigger Binding="{Binding IsChild}" Value="True">
+                                        <Setter TargetName="NavRow" Property="Margin" Value="22,0,0,0"/>
+                                        <Setter TargetName="NavIconBg" Property="Width" Value="30"/>
+                                        <Setter TargetName="NavIconBg" Property="Height" Value="30"/>
+                                        <Setter TargetName="NavIconBg" Property="CornerRadius" Value="10"/>
+                                        <Setter TargetName="NavIconBg" Property="Background" Value="#1A1A1D"/>
+                                        <Setter TargetName="NavIconBg" Property="BorderBrush" Value="#303036"/>
+                                        <Setter TargetName="NavIcon" Property="Width" Value="17"/>
+                                        <Setter TargetName="NavIcon" Property="Height" Value="17"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Title}" Value="全屏优化"><Setter TargetName="NavIcon" Property="Data" Value="{StaticResource Icon.Display}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Title}" Value="设置锁定"><Setter TargetName="NavIcon" Property="Data" Value="{StaticResource Icon.Lock}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Title}" Value="设置"><Setter TargetName="NavIcon" Property="Data" Value="{StaticResource Icon.Settings}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                        <Setter TargetName="NavIconBg" Property="Background" Value="#303035"/>
+                                        <Setter TargetName="NavIconBg" Property="BorderBrush" Value="#4B4B52"/>
+                                        <Setter TargetName="NavIcon" Property="Stroke" Value="#FFFFFF"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                        <Setter TargetName="NavIconBg" Property="Background" Value="#F7F7F5"/>
+                                        <Setter TargetName="NavIconBg" Property="BorderBrush" Value="#F7F7F5"/>
+                                        <Setter TargetName="NavIcon" Property="Stroke" Value="#1C1C1E"/>
+                                        <Setter TargetName="NavSubtitle" Property="Foreground" Value="#D4D4D2"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+
+                <!-- 清理概览 -->
+                <Border Grid.Row="2" VerticalAlignment="Center" Margin="20,0,20,0" CornerRadius="18" Padding="16,11" BorderBrush="#38383D" BorderThickness="1">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#26262A" Offset="0"/>
+                            <GradientStop Color="#1D1D20" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <StackPanel>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="4" Height="16" CornerRadius="1.5" Background="#F2F2EF" Margin="0,0,8,0"/>
+                                <TextBlock Text="整体概览" Foreground="{DynamicResource Brush.Sidebar.Text}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#333338" BorderBrush="#55555C" BorderThickness="1" CornerRadius="{DynamicResource Radius.Badge}" Padding="9,3">
+                                <TextBlock Text="{Binding Clean.PlatformName}" Foreground="#F7F7F5" FontSize="10.5" FontWeight="SemiBold"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- 附加组件清理概况：可清理/已选计数与选择进度 -->
+                        <Grid Margin="0,9,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Clean.AvailableCount}" Foreground="#FFFFFF" FontSize="24" FontWeight="Bold"/>
+                                    <TextBlock Text="项" Foreground="#A8A8A3" FontSize="11" Margin="5,0,0,5" VerticalAlignment="Bottom"/>
+                                </StackPanel>
+                                <TextBlock Text="可清理项" Foreground="#C4C4BE" FontSize="11" Margin="0,1,0,0"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Width="1" Background="#3D3D42" Margin="4,3,4,4"/>
+                            <StackPanel Grid.Column="2" Margin="15,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Clean.SelectedCount}" Foreground="#F7F7F5" FontSize="24" FontWeight="Bold"/>
+                                    <TextBlock Text="项" Foreground="#A8A8A3" FontSize="11" Margin="5,0,0,5" VerticalAlignment="Bottom"/>
+                                </StackPanel>
+                                <TextBlock Text="已勾选项" Foreground="#C4C4BE" FontSize="11" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <ProgressBar Margin="0,8,0,0" Height="5" Minimum="0" Maximum="{Binding Clean.SidebarProgressMaximum, Mode=OneWay}" Value="{Binding Clean.SelectedCount, Mode=OneWay}" Style="{StaticResource Progress}" Background="#3D3D46" Foreground="#F2F2EF" BorderThickness="0" ToolTip="已勾选项占可清理项的比例"/>
+                        <TextBlock Text="{Binding Clean.SidebarSelectedDetail}" Foreground="#D1D1CC" FontSize="11" TextWrapping="Wrap" LineHeight="16" Margin="0,5,0,0"/>
+
+                        <!-- 调优模块实时状态：取自真实注册表/文件属性，概览不执行写入 -->
+                        <Border BorderBrush="#38383E" BorderThickness="0,1,0,0" Margin="0,8,0,0" Padding="0,7,0,0">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,5">
+                                    <TextBlock Text="全屏优化" Foreground="#C4C4BE" FontSize="11.5" VerticalAlignment="Center"/>
+                                    <Border HorizontalAlignment="Right" CornerRadius="8" Padding="7,2" BorderThickness="1">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#2B2B30"/>
+                                                <Setter Property="BorderBrush" Value="#44444B"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Overview.FullscreenTone}" Value="success"><Setter Property="Background" Value="#21372C"/><Setter Property="BorderBrush" Value="#3B6650"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Overview.FullscreenTone}" Value="warning"><Setter Property="Background" Value="#3A3021"/><Setter Property="BorderBrush" Value="#6B5735"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Overview.FullscreenTone}" Value="danger"><Setter Property="Background" Value="#3B2525"/><Setter Property="BorderBrush" Value="#704242"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding Overview.FullscreenStatusText}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="NoWrap">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#D4D4D2"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Overview.FullscreenTone}" Value="success"><Setter Property="Foreground" Value="#A9E0BD"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Overview.FullscreenTone}" Value="warning"><Setter Property="Foreground" Value="#F4D494"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Overview.FullscreenTone}" Value="danger"><Setter Property="Foreground" Value="#F5A9A3"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="设置锁定" Foreground="#C4C4BE" FontSize="11.5" VerticalAlignment="Center"/>
+                                    <Border HorizontalAlignment="Right" CornerRadius="8" Padding="7,2" BorderThickness="1">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="#2B2B30"/>
+                                                <Setter Property="BorderBrush" Value="#44444B"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Overview.LockTone}" Value="success"><Setter Property="Background" Value="#21372C"/><Setter Property="BorderBrush" Value="#3B6650"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Overview.LockTone}" Value="warning"><Setter Property="Background" Value="#3A3021"/><Setter Property="BorderBrush" Value="#6B5735"/></DataTrigger>
+                                                    <DataTrigger Binding="{Binding Overview.LockTone}" Value="danger"><Setter Property="Background" Value="#3B2525"/><Setter Property="BorderBrush" Value="#704242"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock Text="{Binding Overview.LockStatusText}" FontSize="10.5" FontWeight="SemiBold" TextWrapping="NoWrap">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="#D4D4D2"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Overview.LockTone}" Value="success"><Setter Property="Foreground" Value="#A9E0BD"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Overview.LockTone}" Value="warning"><Setter Property="Foreground" Value="#F4D494"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Overview.LockTone}" Value="danger"><Setter Property="Foreground" Value="#F5A9A3"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- 权限与版本 -->
+                <Border Grid.Row="3" Margin="20,0,20,16" Padding="14,11" CornerRadius="16" Background="#202024" BorderBrush="#35353A" BorderThickness="1" ToolTip="{Binding PrivilegeHint}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Width="36" Height="36" CornerRadius="12" Background="Transparent" BorderBrush="#505057" BorderThickness="1">
+                                <Path Data="{StaticResource Icon.Shield}" Width="20" Height="20" Stretch="Uniform" Stroke="#F7F7F5" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
+                                <Grid>
+                                    <TextBlock Text="{Binding PrivilegeText}" Foreground="{DynamicResource Brush.Sidebar.Text}" FontWeight="SemiBold" FontSize="13"/>
+                                    <TextBlock Text="{Binding VersionText}" Foreground="{DynamicResource Brush.Sidebar.Muted}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" Opacity="0.85"/>
+                                </Grid>
+                                <TextBlock Text="当前运行权限" Foreground="{DynamicResource Brush.Sidebar.Muted}" FontSize="11" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+            <!-- 右侧：内嵌标题栏与页面内容 -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="46"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- 应用内标题栏：拖动移动、双击最大化/还原；右侧为自绘圆角窗口按钮 -->
+                <Grid x:Name="TitleBar" Grid.Row="0" Background="Transparent">
+                    <Border Height="1" VerticalAlignment="Bottom" Background="{DynamicResource Brush.TitleBar.Divider}" Margin="24,0,22,0"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
+                        <Border Width="28" Height="28" CornerRadius="{DynamicResource Radius.Small}" Background="{DynamicResource Brush.Text.Primary}">
+                            <Canvas Width="28" Height="28">
+                                <Path Canvas.Left="5.5" Canvas.Top="5.5" Data="{StaticResource Icon.Brand.Ring}" Stroke="{DynamicResource Brush.Brand.Ivory}" StrokeThickness="2.15" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                <Path Canvas.Left="5.5" Canvas.Top="5.5" Data="{StaticResource Icon.Brand.Needle}" Stroke="{DynamicResource Brush.Brand.Needle}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                            </Canvas>
+                        </Border>
+                        <TextBlock Text="ClientTune · 英雄联盟客户端调优工具" Foreground="{DynamicResource Brush.Text.Primary}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}" Click="MinimizeButton_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="最小化" AutomationProperties.Name="最小化">
+                            <Border Width="10" Height="1.4" CornerRadius="0.7" Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Button>
+                        <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Click="MaximizeButton_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="最大化" AutomationProperties.Name="最大化">
+                            <Grid Width="12" Height="12">
+                                <Border x:Name="MaximizeGlyph" Width="10" Height="10" CornerRadius="2" BorderThickness="1.4" BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Grid x:Name="RestoreGlyph" Width="12" Height="12" Visibility="Collapsed">
+                                    <Path Data="M 3.4,2.4 L 9.6,2.4 L 9.6,8.6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                    <Border Width="7.2" Height="7.2" CornerRadius="1.5" BorderThickness="1.4" BorderBrush="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" HorizontalAlignment="Left" VerticalAlignment="Bottom"/>
+                                </Grid>
+                            </Grid>
+                        </Button>
+                        <Button x:Name="CloseButton" Style="{StaticResource CaptionCloseButton}" Click="CloseButton_Click" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="关闭" AutomationProperties.Name="关闭">
+                            <Path Data="M 1,1 L 11,11 M 11,1 L 1,11" Width="12" Height="12" Stretch="None" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 页面内容区：标题栏下方，使用暖灰白渐变背景 -->
+                <Border Grid.Row="1" Padding="30,6,30,22">
+                    <ContentControl Content="{Binding CurrentPage}" Focusable="False"/>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

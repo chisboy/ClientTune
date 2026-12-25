@@ -1,0 +1,187 @@
+<UserControl x:Class="ClientTune.App.Views.FullscreenOptimizationView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:ClientTune.App.Converters">
+    <UserControl.Resources>
+        <conv:PositiveBoolToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVis"/>
+    </UserControl.Resources>
+    <!-- 「全屏优化」页：作用说明、目标路径/文件、独立运行按钮与逐文件回执。 -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,8,16">
+            <Grid Margin="0,0,0,16">
+                <StackPanel Margin="0,0,344,0">
+                    <TextBlock Text="全屏优化" Style="{StaticResource Text.Title}"/>
+                    <TextBlock Text="为局外、局内客户端共六个程序关闭 Windows 全屏优化。可随时还原；只写兼容性标记，不改 exe。" Style="{StaticResource Text.Subtitle}" Margin="0,7,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                    <Button Content="{Binding SecondaryButtonText}" Command="{Binding UndoCommand}" Style="{StaticResource ButtonSoft}" MinWidth="166" Margin="0,0,10,0" ToolTip="移除六个程序的禁用标记并回读；保留其他兼容性标记，不改 exe；未设置的跳过"/>
+                    <Button Content="{Binding RunButtonText}" Command="{Binding RunCommand}" Style="{StaticResource ButtonPrimary}" MinWidth="148" ToolTip="逐个处理存在的程序并回读；只写当前用户的兼容性标记，不改 exe"/>
+                </StackPanel>
+            </Grid>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Width="44" Height="44" CornerRadius="{DynamicResource Radius.Item}" Background="{DynamicResource Brush.Text.Primary}" VerticalAlignment="Top">
+                            <Path Data="{StaticResource Icon.Display}" Width="25" Height="25" Stretch="Uniform" Stroke="{DynamicResource Brush.Accent.OnAccent}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="处理对象" Style="{StaticResource Text.Section}"/>
+                            <TextBlock Text="先处理四个局外客户端，再处理两个局内客户端。只处理存在的 exe，写入后回读；缺失项记录并跳过。" Style="{StaticResource Text.Help}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- 两组策略路径：局外客户端与局内客户端；目录取自 Report，不在界面硬编码。 -->
+                    <ItemsControl ItemsSource="{Binding TargetGroups}" Margin="0,13,0,3" ToolTip="局外客户端目录默认 D:\Game\WeGameApps\英雄联盟\LeagueClient；局内客户端目录默认 D:\Game\WeGameApps\英雄联盟\Game">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ItemCard}">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource Tag}" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding Category}" Style="{StaticResource Text.Tag}" Foreground="{DynamicResource Brush.Text.Primary}"/>
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Text="{Binding Directory}" Style="{StaticResource Text.Code}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="10,0,0,0"/>
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding FileNames}" Margin="0,8,0,0">
+                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{StaticResource Tag}" Margin="0,0,7,0">
+                                                        <TextBlock Text="{Binding}" Style="{StaticResource Text.Code}"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Border Style="{StaticResource InfoBar}" Margin="0,6,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Path Data="{StaticResource Icon.Info}" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource Brush.Text.Primary}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" VerticalAlignment="Top" Margin="0,1,0,0"/>
+                            <TextBlock Grid.Column="1" Text="{Binding Effect}" Style="{StaticResource Text.Secondary}" Margin="9,0,0,0"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <StackPanel Margin="0,0,170,0">
+                            <TextBlock Text="处理结果" Style="{StaticResource Text.Section}"/>
+                            <TextBlock Text="{Binding StatusMessage}" Margin="0,5,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Secondary}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding StatusTone}" Value="success"><Setter Property="Foreground" Value="{DynamicResource Brush.Success}"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding StatusTone}" Value="danger"><Setter Property="Foreground" Value="{DynamicResource Brush.Danger}"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                        <TextBlock Text="{Binding LastRunText}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,0,0"/>
+                    </Grid>
+
+                    <Grid Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource MetricTile}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding SuccessCount}" Style="{StaticResource Text.Metric}" Foreground="{DynamicResource Brush.Success}" MinWidth="30" VerticalAlignment="Center"/>
+                                <StackPanel VerticalAlignment="Center" Margin="7,0,0,0"><TextBlock Text="成功" Style="{StaticResource Text.Label}" Margin="0"/><TextBlock Text="{Binding SuccessHint}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0"/></StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource MetricTile}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding SkippedCount}" Style="{StaticResource Text.Metric}" MinWidth="30" VerticalAlignment="Center"/>
+                                <StackPanel VerticalAlignment="Center" Margin="7,0,0,0"><TextBlock Text="跳过" Style="{StaticResource Text.Label}" Margin="0"/><TextBlock Text="{Binding SkippedHint}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0"/></StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource MetricTile}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding FailedCount}" Style="{StaticResource Text.Metric}" Foreground="{DynamicResource Brush.Danger}" MinWidth="30" VerticalAlignment="Center"/>
+                                <StackPanel VerticalAlignment="Center" Margin="7,0,0,0"><TextBlock Text="失败" Style="{StaticResource Text.Label}" Margin="0"/><TextBlock Text="{Binding FailedHint}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0"/></StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Style="{StaticResource ItemCard}" Margin="0,12,0,0" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="34" Height="34" CornerRadius="{DynamicResource Radius.Small}" Background="{DynamicResource Brush.Bg.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" VerticalAlignment="Center">
+                                <Path Data="{StaticResource Icon.Scan}" Width="18" Height="18" Stretch="Uniform" Stroke="{DynamicResource Brush.Text.Primary}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="准备就绪" Foreground="{DynamicResource Brush.Text.Primary}" FontWeight="SemiBold"/>
+                                <TextBlock Text="「开始优化」写入禁用标记；「关闭禁用全屏优化」只移除该标记，保留其他标记。先局外、后局内，逐文件给出结果与原因。" Style="{StaticResource Text.Help}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding Results}" Margin="0,12,0,0" Visibility="{Binding HasResults, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ItemCard}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <Border VerticalAlignment="Top" HorizontalAlignment="Left">
+                                            <Border.Style>
+                                                <Style TargetType="Border" BasedOn="{StaticResource TagAccent}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Status}" Value="success"><Setter Property="Background" Value="{DynamicResource Brush.Success.Soft}"/><Setter Property="BorderBrush" Value="#BFD9CC"/></DataTrigger>
+                                                        <DataTrigger Binding="{Binding Status}" Value="failed"><Setter Property="Background" Value="{DynamicResource Brush.Danger.Soft}"/><Setter Property="BorderBrush" Value="#E7C4C0"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock Text="{Binding StatusLabel}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Tag}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text.Secondary}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Status}" Value="success"><Setter Property="Foreground" Value="{DynamicResource Brush.Success}"/></DataTrigger>
+                                                            <DataTrigger Binding="{Binding Status}" Value="failed"><Setter Property="Foreground" Value="{DynamicResource Brush.Danger}"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding Name}" Style="{StaticResource Text.CardTitle}" FontFamily="{DynamicResource Font.Family.Mono}" VerticalAlignment="Center"/>
+                                                <Border Grid.Column="1" Style="{StaticResource Tag}" Margin="10,0,10,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Category}" Style="{StaticResource Text.Tag}" Foreground="{DynamicResource Brush.Text.Secondary}"/>
+                                                </Border>
+                                                <TextBlock Grid.Column="3" Text="{Binding VerificationLabel}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Tag}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Verified}" Value="True"><Setter Property="Visibility" Value="Visible"/><Setter Property="Foreground" Value="{DynamicResource Brush.Success}"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Verified}" Value="False"><Setter Property="Visibility" Value="Visible"/><Setter Property="Foreground" Value="{DynamicResource Brush.Danger}"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Grid>
+                                            <TextBlock Text="{Binding Reason}" Style="{StaticResource Text.Secondary}" Margin="0,4,0,0"/>
+                                            <TextBlock Text="{Binding Path}" Style="{StaticResource Text.Code}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

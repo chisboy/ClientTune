@@ -1,0 +1,109 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- 固定墨白配色：炭黑侧栏、暖灰白工作区、墨色主操作；成功/警示/危险使用低饱和语义色。无主题切换，运行时不改写。 -->
+    <Color x:Key="Color.Bg.Base">#F4F4F2</Color>
+    <Color x:Key="Color.Bg.Sidebar">#141416</Color>
+    <Color x:Key="Color.Sidebar.Raised">#242427</Color>
+    <Color x:Key="Color.Sidebar.Text">#F7F7F5</Color>
+    <Color x:Key="Color.Sidebar.Muted">#A8A8A4</Color>
+    <Color x:Key="Color.Sidebar.Accent">#FAFAF8</Color>
+    <Color x:Key="Color.Bg.Surface">#FFFFFF</Color>
+    <Color x:Key="Color.Bg.SurfaceRaised">#F8F8F6</Color>
+    <Color x:Key="Color.Border">#E6E6E1</Color>
+    <Color x:Key="Color.BorderSubtle">#EFEFEB</Color>
+    <Color x:Key="Color.BorderStrong">#CFCFC8</Color>
+    <Color x:Key="Color.Accent">#1C1C1E</Color>
+    <Color x:Key="Color.Accent.Hover">#2C2C2E</Color>
+    <Color x:Key="Color.Accent.Pressed">#09090B</Color>
+    <Color x:Key="Color.Accent.Soft">#F0F0ED</Color>
+    <Color x:Key="Color.Accent.OnAccent">#FFFFFF</Color>
+    <Color x:Key="Color.Text.Primary">#1C1C1E</Color>
+    <Color x:Key="Color.Text.Secondary">#52524F</Color>
+    <Color x:Key="Color.Text.Muted">#73736E</Color>
+    <Color x:Key="Color.Success">#346B55</Color>
+    <Color x:Key="Color.Success.Soft">#ECF4EF</Color>
+    <Color x:Key="Color.Warning">#8C5A1C</Color>
+    <Color x:Key="Color.Warning.Soft">#FAF2E6</Color>
+    <Color x:Key="Color.Danger">#A5413C</Color>
+    <Color x:Key="Color.Danger.Soft">#FAEDEC</Color>
+    <Color x:Key="Color.Overlay">#731C1C1E</Color>
+
+    <!-- 主窗口与对话框共用：窗口浅色渐变、侧栏炭黑渐变、品牌标配色、标题栏分隔线 -->
+    <Color x:Key="Color.Window.Surface.Start">#FAFAF8</Color>
+    <Color x:Key="Color.Window.Surface.Mid">#F5F5F2</Color>
+    <Color x:Key="Color.Window.Surface.End">#EFEFEA</Color>
+    <Color x:Key="Color.Sidebar.Gradient.Start">#1F1F22</Color>
+    <Color x:Key="Color.Sidebar.Gradient.Mid">#17171A</Color>
+    <Color x:Key="Color.Sidebar.Gradient.End">#0E0E10</Color>
+    <Color x:Key="Color.Brand.Ivory">#F7F6EE</Color>
+    <Color x:Key="Color.Brand.Needle">#FFBE5C</Color>
+    <Color x:Key="Color.TitleBar.Divider">#E4E4DF</Color>
+
+    <SolidColorBrush x:Key="Brush.Bg.Base" Color="{StaticResource Color.Bg.Base}"/>
+    <SolidColorBrush x:Key="Brush.Bg.Sidebar" Color="{StaticResource Color.Bg.Sidebar}"/>
+    <SolidColorBrush x:Key="Brush.Sidebar.Raised" Color="{StaticResource Color.Sidebar.Raised}"/>
+    <SolidColorBrush x:Key="Brush.Sidebar.Text" Color="{StaticResource Color.Sidebar.Text}"/>
+    <SolidColorBrush x:Key="Brush.Sidebar.Muted" Color="{StaticResource Color.Sidebar.Muted}"/>
+    <SolidColorBrush x:Key="Brush.Sidebar.Accent" Color="{StaticResource Color.Sidebar.Accent}"/>
+    <SolidColorBrush x:Key="Brush.Bg.Surface" Color="{StaticResource Color.Bg.Surface}"/>
+    <SolidColorBrush x:Key="Brush.Bg.SurfaceRaised" Color="{StaticResource Color.Bg.SurfaceRaised}"/>
+    <SolidColorBrush x:Key="Brush.Border" Color="{StaticResource Color.Border}"/>
+    <SolidColorBrush x:Key="Brush.BorderSubtle" Color="{StaticResource Color.BorderSubtle}"/>
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="{StaticResource Color.BorderStrong}"/>
+    <SolidColorBrush x:Key="Brush.Accent" Color="{StaticResource Color.Accent}"/>
+    <SolidColorBrush x:Key="Brush.Accent.Hover" Color="{StaticResource Color.Accent.Hover}"/>
+    <SolidColorBrush x:Key="Brush.Accent.Pressed" Color="{StaticResource Color.Accent.Pressed}"/>
+    <SolidColorBrush x:Key="Brush.Accent.Soft" Color="{StaticResource Color.Accent.Soft}"/>
+    <SolidColorBrush x:Key="Brush.Accent.OnAccent" Color="{StaticResource Color.Accent.OnAccent}"/>
+    <SolidColorBrush x:Key="Brush.Text.Primary" Color="{StaticResource Color.Text.Primary}"/>
+    <SolidColorBrush x:Key="Brush.Text.Secondary" Color="{StaticResource Color.Text.Secondary}"/>
+    <SolidColorBrush x:Key="Brush.Text.Muted" Color="{StaticResource Color.Text.Muted}"/>
+    <SolidColorBrush x:Key="Brush.Success" Color="{StaticResource Color.Success}"/>
+    <SolidColorBrush x:Key="Brush.Success.Soft" Color="{StaticResource Color.Success.Soft}"/>
+    <SolidColorBrush x:Key="Brush.Warning" Color="{StaticResource Color.Warning}"/>
+    <SolidColorBrush x:Key="Brush.Warning.Soft" Color="{StaticResource Color.Warning.Soft}"/>
+    <SolidColorBrush x:Key="Brush.Danger" Color="{StaticResource Color.Danger}"/>
+    <SolidColorBrush x:Key="Brush.Danger.Soft" Color="{StaticResource Color.Danger.Soft}"/>
+    <SolidColorBrush x:Key="Brush.Overlay" Color="{StaticResource Color.Overlay}"/>
+    <SolidColorBrush x:Key="Brush.Brand.Ivory" Color="{StaticResource Color.Brand.Ivory}"/>
+    <SolidColorBrush x:Key="Brush.Brand.Needle" Color="{StaticResource Color.Brand.Needle}"/>
+    <SolidColorBrush x:Key="Brush.TitleBar.Divider" Color="{StaticResource Color.TitleBar.Divider}"/>
+
+    <!-- 窗口外壳渐变（主窗口与二级对话框共用） -->
+    <LinearGradientBrush x:Key="Brush.Window.Surface" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource Color.Window.Surface.Start}" Offset="0"/>
+        <GradientStop Color="{StaticResource Color.Window.Surface.Mid}" Offset="0.55"/>
+        <GradientStop Color="{StaticResource Color.Window.Surface.End}" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Brush.Sidebar.Gradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource Color.Sidebar.Gradient.Start}" Offset="0"/>
+        <GradientStop Color="{StaticResource Color.Sidebar.Gradient.Mid}" Offset="0.52"/>
+        <GradientStop Color="{StaticResource Color.Sidebar.Gradient.End}" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- 自绘圆角窗口的柔和外投影 -->
+    <DropShadowEffect x:Key="Shadow.Window" Color="{StaticResource Color.Text.Primary}" Opacity="0.20" BlurRadius="26" ShadowDepth="5" Direction="270"/>
+
+    <FontFamily x:Key="Font.Family">Microsoft YaHei UI, Segoe UI, Arial</FontFamily>
+    <FontFamily x:Key="Font.Family.Mono">Cascadia Mono, Consolas, Microsoft YaHei UI, monospace</FontFamily>
+    <FontFamily x:Key="Font.Icon">Segoe MDL2 Assets</FontFamily>
+    <sys:Double x:Key="Font.Size.Caption">12</sys:Double>
+    <sys:Double x:Key="Font.Size.Body">13.5</sys:Double>
+    <sys:Double x:Key="Font.Size.Section">16</sys:Double>
+    <sys:Double x:Key="Font.Size.Title">28</sys:Double>
+    <sys:Double x:Key="Font.Size.Metric">24</sys:Double>
+    <CornerRadius x:Key="Radius.Card">18</CornerRadius>
+    <CornerRadius x:Key="Radius.Control">12</CornerRadius>
+    <CornerRadius x:Key="Radius.Small">10</CornerRadius>
+    <CornerRadius x:Key="Radius.Item">14</CornerRadius>
+    <CornerRadius x:Key="Radius.Nav">14</CornerRadius>
+    <!-- 徽标圆角：小圆角矩形，不做整圆或胶囊端帽。 -->
+    <CornerRadius x:Key="Radius.Badge">8</CornerRadius>
+    <CornerRadius x:Key="Radius.Dot">2</CornerRadius>
+    <!-- 页面内提示条、日志框、错误条等次级容器的圆角 -->
+    <CornerRadius x:Key="Radius.Panel">12</CornerRadius>
+    <!-- 自绘窗口外壳圆角与投影留白（主窗口与二级对话框共用） -->
+    <CornerRadius x:Key="Radius.Window">24</CornerRadius>
+    <Thickness x:Key="Margin.Window">12</Thickness>
+    <Thickness x:Key="Padding.Card">20</Thickness>
+</ResourceDictionary>

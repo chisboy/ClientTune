@@ -1,0 +1,106 @@
+<UserControl x:Class="ClientTune.App.Views.QuarantineView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:ClientTune.App.Converters">
+    <UserControl.Resources>
+        <conv:PositiveBoolToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVis"/>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+
+        <!-- 页头 -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel Margin="0,0,260,0">
+                <TextBlock Text="恢复中心" Style="{StaticResource Text.Title}"/>
+                <TextBlock Text="清理过的文件会移到这里。需要时可逐项或整批还原。" Style="{StaticResource Text.Subtitle}" Margin="0,7,0,0"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                <Button Content="刷新列表" Command="{Binding RefreshCommand}" Style="{StaticResource ButtonBase}" MinWidth="88" Margin="0,0,10,0" ToolTip="重新读取恢复中心列表"/>
+                <Button Content="永久清空…" Command="{Binding ClearAllCommand}" Style="{StaticResource ButtonDanger}" MinWidth="104" ToolTip="永久删除恢复中心里的全部内容，无法还原"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- 摘要 -->
+        <Border Grid.Row="1" Style="{StaticResource FlatCard}" Margin="0,0,0,12">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Border Width="40" Height="40" CornerRadius="{DynamicResource Radius.Control}" Background="{DynamicResource Brush.Text.Primary}" VerticalAlignment="Top">
+                        <Path Data="{StaticResource Icon.Restore}" Width="22" Height="22" Stretch="Uniform" Stroke="{DynamicResource Brush.Accent.OnAccent}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding SummaryText}" Style="{StaticResource Text.Section}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Secondary}" Margin="0,4,0,0" Visibility="{Binding StatusText, Converter={StaticResource NullToVis}}"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Text="还原前会校验文件完整性；原位置有同名内容时先询问，不会直接覆盖。" Style="{StaticResource Text.Help}" Margin="50,8,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,8,16">
+                <!-- 空状态 -->
+                <Border Style="{StaticResource Card}" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                    <StackPanel HorizontalAlignment="Center" Margin="20,34,20,34">
+                        <Border Width="64" Height="64" CornerRadius="{DynamicResource Radius.Card}" Background="{DynamicResource Brush.Text.Primary}">
+                            <Path Data="{StaticResource Icon.Restore}" Width="34" Height="34" Stretch="Uniform" Stroke="{DynamicResource Brush.Accent.OnAccent}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="恢复中心还是空的" Style="{StaticResource Text.Section}" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+                        <TextBlock Text="清理后移入的文件会显示在这里，可随时还原。" Style="{StaticResource Text.Secondary}" TextAlignment="Center" MaxWidth="430" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 整理批次列表 -->
+                <ItemsControl ItemsSource="{Binding Sessions}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <Grid>
+                                        <StackPanel Margin="0,0,150,0">
+                                            <TextBlock Text="{Binding Header}" Style="{StaticResource Text.CardTitle}" TextWrapping="Wrap"/>
+                                            <TextBlock Text="原来的游戏位置" Style="{StaticResource Text.Caption}" Margin="0,9,0,4"/>
+                                            <Border Background="{DynamicResource Brush.Bg.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Small}" Padding="10,6" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding GameRoot, Mode=OneWay}" Style="{StaticResource Text.Code}" TextWrapping="Wrap"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <Button Content="全部还原" Command="{Binding DataContext.RestoreSessionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                Style="{StaticResource ButtonSoft}" HorizontalAlignment="Right" VerticalAlignment="Top" MinWidth="96"
+                                                Visibility="{Binding HasPending, Converter={StaticResource BoolToVis}}" ToolTip="还原这一批中所有可还原的内容"/>
+                                    </Grid>
+                                    <Border Background="{DynamicResource Brush.Danger.Soft}" CornerRadius="{DynamicResource Radius.Panel}" Padding="11,9" Margin="0,9,0,0" Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="{Binding ErrorText}" Style="{StaticResource Text.Help}" Foreground="{DynamicResource Brush.Danger}"/>
+                                    </Border>
+                                    <ItemsControl ItemsSource="{Binding Entries}" Margin="0,12,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="0,11,0,11">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                        <StackPanel Margin="0,0,14,0">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding DisplayName}" Style="{StaticResource Text.Label}" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                                                <Border Style="{StaticResource TagAccent}" Margin="0,0,9,0"><TextBlock Text="{Binding TierLabel}" Style="{StaticResource Text.Tag}"/></Border>
+                                                                <TextBlock Text="{Binding SizeText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center"/>
+                                                            </StackPanel>
+                                                            <TextBlock Text="{Binding OriginalPath}" Style="{StaticResource Text.Code}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                                            <TextBlock Text="{Binding StatusText}" Style="{StaticResource Text.Caption}" Margin="0,5,0,0"/>
+                                                        </StackPanel>
+                                                        <Button Grid.Column="1" Content="还原这一项" Command="{Binding DataContext.RestoreEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                                Style="{StaticResource ButtonSmall}" VerticalAlignment="Center" Visibility="{Binding CanRestore, Converter={StaticResource BoolToVis}}" ToolTip="校验通过后，放回原位置"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <TextBlock Grid.Row="3" Text="找不到文件时，点「刷新列表」重试。永久清空前会再次确认。" Style="{StaticResource Text.Help}" Margin="0,6,0,0"/>
+    </Grid>
+</UserControl>
