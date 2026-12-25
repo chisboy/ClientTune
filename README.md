@@ -101,6 +101,3 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Configuration R
 ## 仓库与反馈地址：
 - [github.com/chisboy/ClientTune/issues](https://github.com/chisboy/ClientTune/issues)
 
-## 许可证
-
-本项目采用的开源许可证：< MIT >。
