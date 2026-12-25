@@ -98,7 +98,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Configuration R
 - [gyynmd/lol-optimize-tool](https://github.com/gyynmd/lol-optimize-tool)
 - [ZM95/LOLClear](https://github.com/ZM95/LOLClear)
 
-仓库与反馈地址：[github.com/chisboy/ClientTune](https://github.com/chisboy/ClientTune)
+仓库与反馈地址：[github.com/chisboy/ClientTune/issues](https://github.com/chisboy/ClientTune/issues)
 
 ## 许可证
 
