@@ -12,8 +12,8 @@ ClientTune 是一个本地离线的 Windows 桌面工具，用于维护《英雄
 
 ## 环境要求
 
-- **运行**：Windows 10 及以上（WPF 仅支持 Windows），默认发布目标为 win-x64。发布版为自包含单文件，无需另装 .NET 运行时；默认以普通权限运行，受保护目录可按需以管理员身份启动。
-- **构建与测试**：需要可处理 ClientTune.slnx 的 .NET SDK 及 net8.0、net8.0-windows 目标包（当前在 .NET SDK 10.0.400 验证），首次还原测试依赖需访问 NuGet；脚本可在 Windows PowerShell 5.1+ 或 PowerShell 7 中运行。
+- **运行**：Windows 10 及以上，默认目标为 win-x64。发布版是自包含单文件，无需另装 .NET 运行时；默认以普通权限运行，处理受保护目录时可按需以管理员身份启动。
+- **构建与测试**：需要能加载 `.slnx` 并面向 `net8.0`、`net8.0-windows` 的 .NET SDK（已在 10.0.400 验证），首次还原测试依赖需访问 NuGet。构建与发布脚本可在 Windows PowerShell 5.1 或 PowerShell 7 中运行。
 
 ## 构建与运行
 
