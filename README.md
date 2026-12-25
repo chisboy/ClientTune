@@ -92,13 +92,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Configuration R
 
 反馈缺陷请附版本、Windows 版本、运行方式、复现步骤、预期与实际结果；提交日志、报告或截图前请先脱敏。请勿提交 bin、obj、.tmptest、artifacts、个人设置、日志、隔离文件或含个人信息的内容。
 
-参考项目：
+## 参考项目：
 
 - [isxulong/LOL-WeGame-Cleanup-Tool](https://github.com/isxulong/LOL-WeGame-Cleanup-Tool)
 - [gyynmd/lol-optimize-tool](https://github.com/gyynmd/lol-optimize-tool)
 - [ZM95/LOLClear](https://github.com/ZM95/LOLClear)
 
-仓库与反馈地址：[github.com/chisboy/ClientTune/issues](https://github.com/chisboy/ClientTune/issues)
+## 仓库与反馈地址：
+- [github.com/chisboy/ClientTune/issues](https://github.com/chisboy/ClientTune/issues)
 
 ## 许可证
 
