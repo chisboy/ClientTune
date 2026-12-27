@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>ClientTune</Product>
     <Company>ClientTune</Company>
     <Copyright>Copyright (c) 2026</Copyright>

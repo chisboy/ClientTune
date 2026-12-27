@@ -30,11 +30,14 @@ public class ScannerTests
         Assert.Equal(before, TempFixture.Snapshot(f.BaseDir));
         Assert.False(Directory.Exists(Path.Combine(f.BaseDir, "quarantine")));
 
-        // 不存在的条目不计入存在；受保护研究项即使存在也不可执行。
+        // 不存在的条目不计入存在；目录中的受保护研究项已移除，执行层仍拒绝合成受保护条目。
         Assert.False(scanned.Single(s => s.Definition.Id == "logs.launcher").Exists);
         f.Add(@"TCLS\TenProtect\Tenio\engine.bin", "engine");
         var again = scanner.ScanAsync(f.Root, new ItemCatalog().Items).GetAwaiter().GetResult();
-        var research = again.Single(s => s.Definition.Id == "protected.tenprotect_tenio");
+        Assert.DoesNotContain(again, s => s.Definition.IsProtected);
+        Assert.DoesNotContain(again, s => s.Definition.Id.StartsWith("protected.", StringComparison.Ordinal));
+        var synthetic = new CleanItemDefinition("research.synthetic", "x", "x", RiskTier.TencentAddons, CleanActionKind.DeleteContentsKeepDirectory, @"TCLS\TenProtect\Tenio", null, true, false, "t", "t", null, true);
+        var research = scanner.ScanAsync(f.Root, new[] { synthetic }).GetAwaiter().GetResult().Single();
         Assert.True(research.Exists);
         Assert.False(research.Supported);
     }
@@ -356,4 +359,3 @@ public class ExecuteTests
         Assert.True(Directory.Exists(Path.Combine(extDir, "empty")));
     }
 }
-

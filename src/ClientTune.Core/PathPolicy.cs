@@ -7,10 +7,18 @@ public class PathPolicy : IPathPolicy
 
     private static readonly HashSet<string> NamedExceptionIds = new(StringComparer.OrdinalIgnoreCase)
     {
-        "bak.tinydl", "bak.crashreporter", "risky.qbblink_browser", "risky.tpdownload", "risky.wegame_launcher", YxqNetHelperId,
+        "bak.tinydl", "bak.crashreporter", "risky.qbblink_browser", "risky.tpdownload", "risky.wegame_launcher", "addon.feedback", YxqNetHelperId,
     };
 
-    private static readonly string[] ProtectedExtensions = { ".dll", ".exe", ".wad", ".wad.client", ".vfs" };
+    internal static readonly string[] ProtectedExtensions = { ".dll", ".exe", ".wad", ".wad.client", ".vfs" };
+
+    /// <summary>通配模式白名单检查（INV-04）：LoL 与 WeGame 共用同一允许清单。</summary>
+    internal static bool IsAllowedPattern(string? pattern)
+        => !string.IsNullOrEmpty(pattern) && ItemCatalog.AllowedPatterns.Contains(pattern);
+
+    /// <summary>ShaderCache* 文件名保护检查：LoL 与 WeGame 共用。</summary>
+    internal static bool IsShaderCacheName(string name)
+        => name.StartsWith("ShaderCache", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>任一层级出现即否决的目录/文件名（不区分大小写）。</summary>
     private static readonly string[] ProtectedSegments = { "AntiCheatExpert", "tenprotect", "TP", "Local Storage", "Cookies", "rail_files" };
@@ -111,7 +119,7 @@ public class PathPolicy : IPathPolicy
     }
 
     /// <summary>把相对声明路径解析到已规范化的根之下；只接受确实位于根内的目标。</summary>
-    private static void AppendDeclaredTargets(string relativePath, string normRoot, List<string> results)
+    internal static void AppendDeclaredTargets(string relativePath, string normRoot, List<string> results)
     {
         foreach (var rawSeg in relativePath.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
@@ -142,7 +150,7 @@ public class PathPolicy : IPathPolicy
         if (definition.Kind == CleanActionKind.ReplaceWithPlaceholder) return ProtectionVerdict.Deny(ItemState.SkippedNotAllowed, "PLACEHOLDER_DISABLED", "占位文件方案默认不启用");
         if (definition.Kind == CleanActionKind.DeleteMatchingFiles)
         {
-            if (string.IsNullOrEmpty(definition.SearchPattern) || !ItemCatalog.AllowedPatterns.Contains(definition.SearchPattern))
+            if (!IsAllowedPattern(definition.SearchPattern))
                 return ProtectionVerdict.Deny(ItemState.SkippedNotAllowed, "PATTERN_NOT_ALLOWED", "通配模式不在允许清单内");
         }
         string? normRoot = NormalizeRoot(root);
@@ -199,7 +207,7 @@ public class PathPolicy : IPathPolicy
     private static bool IsGenericProtected(string full, out string code, out string msg)
     {
         string name = Path.GetFileName(full);
-        if (name.StartsWith("ShaderCache", StringComparison.OrdinalIgnoreCase))
+        if (IsShaderCacheName(name))
         {
             code = "PROTECTED_SHADERCACHE"; msg = "ShaderCache 系列文件参与完整性校验，受保护"; return true;
         }
@@ -245,4 +253,3 @@ public class PathPolicy : IPathPolicy
         code = string.Empty; msg = string.Empty; return false;
     }
 }
-

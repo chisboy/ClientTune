@@ -179,6 +179,8 @@ public static class TestKit
     {
         "logs.leagueclient", "logs.game", "logs.launcher", "logs.riotclient", "logs.riotlogin", "logs.cross", "tmp.tcls", "tmp.tcls_config",
         "cache.update", "cache.webview", "bak.tinydl", "bak.crashreporter", "bak.tcls",
+        "logs.leagueclient_logs", "logs.tcls_tlog", "logs.riotclient_logs", "logs.cross_tlog", "logs.game_saved",
+        "cache.leagueclient", "cache.riotclient", "cache.qbblink", "crash.leagueclient", "crash.riotclient",
     };
 
     public static PathPolicy Policy(TempFixture f) => new(f.Env);

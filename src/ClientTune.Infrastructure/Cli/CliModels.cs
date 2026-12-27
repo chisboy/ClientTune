@@ -8,7 +8,7 @@ namespace ClientTune.Infrastructure.Cli;
 public static class ToolInfo
 {
     public const string Name = "ClientTune";
-    public const string Version = "1.0";
+    public const string Version = "1.1";
     public const string ReportSchema = "last-report-v1";
 }
 
@@ -173,7 +173,7 @@ public sealed class CommandLineOptions
         "",
         "退出码：0 成功或无需处理；1 部分失败；2 参数错误；3 未找到或校验根失败；",
         "        4 权限不足或提权被拒；5 用户取消；6 还原冲突。",
-        "Tier 2/3 不能通过命令行执行，只可在图形界面逐项确认。",
+        "Tier 2/3 不能通过命令行执行，只可在图形界面勾选并确认执行。",
     });
 }
 

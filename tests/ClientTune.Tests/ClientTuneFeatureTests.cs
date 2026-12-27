@@ -131,7 +131,7 @@ public class ClientTuneFeatureTests
         var snapshot = OperationLogDiagnostics.Read(logPath, 50);
         string logBefore = File.ReadAllText(logPath);
         var at = new DateTimeOffset(2026, 12, 24, 21, 30, 0, TimeSpan.FromHours(8));
-        var context = new DiagnosticReportContext("ClientTune", "1.0", true, "附加组件：可清理 2 项，已选 1 项；全屏优化：禁用 0/6；设置锁定：锁定 0/3");
+        var context = new DiagnosticReportContext("ClientTune", "1.1", true, "附加组件：可清理 2 项，已选 1 项；全屏优化：禁用 0/6；设置锁定：锁定 0/3");
         string reportDir = Path.Combine(f.BaseDir, "诊断 报告");
         string path = OperationLogDiagnostics.ExportReport(context, snapshot, reportDir, at);
 
@@ -140,7 +140,7 @@ public class ClientTuneFeatureTests
         Assert.Equal(new[] { path }, Directory.GetFiles(reportDir));
         string report = File.ReadAllText(path);
         Assert.Contains("ClientTune 本地诊断报告", report);
-        Assert.Contains("程序版本：ClientTune 1.0", report);
+        Assert.Contains("程序版本：ClientTune 1.1", report);
         Assert.Contains("当前权限：已提升（管理员）", report);
         Assert.Contains("概览：" + context.OverviewText, report);
         Assert.Contains("日志统计：3 条，其中信息 2 条、错误 1 条", report);

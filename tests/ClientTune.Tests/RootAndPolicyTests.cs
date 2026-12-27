@@ -259,17 +259,19 @@ public class PathPolicyTests
     }
 
     [Fact]
-    public void ResearchItems_AreListedButNeverExecutable()
+    public void ProtectedResearchItems_AreRemoved_WhileProtectionRulesRemain()
     {
         using var f = new TempFixture();
         var policy = TestKit.Policy(f);
-        var a = Catalog.Find("protected.tenprotect_tenio")!;
-        var b = Catalog.Find("protected.tenprotect_tphelper_tenio")!;
-        Assert.True(a.IsProtected && b.IsProtected);
-        Assert.False(a.DefaultSelected || b.DefaultSelected);
-        Assert.Equal(ItemState.SkippedProtected, policy.Evaluate(a, f.P(@"TCLS\TenProtect\Tenio"), f.Root).DenyState);
-        Assert.Equal(ItemState.SkippedProtected, policy.Evaluate(b, f.P(@"TCLS\TenProtect\TP\TPHelper\Tenio"), f.Root).DenyState);
-        Assert.False(a.Tier <= RiskTier.CachesAndBackups);
+        Assert.Null(Catalog.Find("protected.tenprotect_tenio"));
+        Assert.Null(Catalog.Find("protected.tenprotect_tphelper_tenio"));
+        Assert.DoesNotContain(Catalog.Items, i => i.IsProtected);
+        var research = new CleanItemDefinition("research.synthetic", "x", "x", RiskTier.TencentAddons, CleanActionKind.DeleteContentsKeepDirectory, @"TCLS\TenProtect\Tenio", null, true, false, "t", "t", null, true);
+        Assert.True(research.IsProtected);
+        Assert.False(research.DefaultSelected);
+        Assert.Equal(ItemState.SkippedProtected, policy.Evaluate(research, f.P(@"TCLS\TenProtect\Tenio"), f.Root).DenyState);
+        var pathRule = new CleanItemDefinition("research.path", "x", "x", RiskTier.TencentAddons, CleanActionKind.DeleteContentsKeepDirectory, @"TCLS\TenProtect\Tenio", null, true, false, "t", "t");
+        Assert.Equal(ItemState.SkippedProtected, policy.Evaluate(pathRule, f.P(@"TCLS\TenProtect\Tenio"), f.Root).DenyState);
     }
 
     [Fact]
@@ -292,7 +294,7 @@ public class PathPolicyTests
     [Fact]
     public void Catalog_DefaultSelection_FollowsTierRules()
     {
-        Assert.Equal(13, TestKit.Tier01Ids.Length);
+        Assert.Equal(23, TestKit.Tier01Ids.Length);
         foreach (var id in TestKit.Tier01Ids)
         {
             var d = Catalog.Find(id);
@@ -305,12 +307,45 @@ public class PathPolicyTests
             Assert.False(d.DefaultSelected, d.Id + " 不得默认选中");
             Assert.True(d.IsRisky);
         }
-        Assert.Equal(8, Catalog.Items.Count(i => i.Tier == RiskTier.LogsAndTemp));
-        Assert.Equal(5, Catalog.Items.Count(i => i.Tier == RiskTier.CachesAndBackups));
+        Assert.Equal(13, Catalog.Items.Count(i => i.Tier == RiskTier.LogsAndTemp));
+        Assert.Equal(10, Catalog.Items.Count(i => i.Tier == RiskTier.CachesAndBackups));
         Assert.Equal(10, Catalog.Items.Count(i => i.Tier == RiskTier.TencentAddons && !i.IsProtected));
         Assert.Equal(4, Catalog.Items.Count(i => i.Tier == RiskTier.ExecutableOrExternal));
-        Assert.Equal(2, Catalog.Items.Count(i => i.IsProtected));
+        Assert.Equal(0, Catalog.Items.Count(i => i.IsProtected));
+        Assert.Equal(37, Catalog.Items.Count);
         Assert.NotNull(Catalog.Find("addon.feedback"));
         Assert.Equal(CleanActionKind.MoveSingleDirectory, Catalog.Find("addon.feedback")!.Kind);
+    }
+
+    [Fact]
+    public void NewTier01Entries_AreDeclaredAndKeepProtectedFilesVetoed()
+    {
+        using var f = new TempFixture();
+        var policy = TestKit.Policy(f);
+        var added = new Dictionary<string, string>
+        {
+            ["logs.leagueclient_logs"] = @"LeagueClient\Logs",
+            ["logs.tcls_tlog"] = @"TCLS\TLog",
+            ["logs.riotclient_logs"] = @"Riot Client\Logs",
+            ["logs.cross_tlog"] = @"Cross\TLog",
+            ["logs.game_saved"] = @"Game\Saved\Logs",
+            ["cache.leagueclient"] = @"LeagueClient\Cache",
+            ["cache.riotclient"] = @"Riot Client\Cache",
+            ["cache.qbblink"] = @"TCLS\QBBlink\Cache",
+            ["crash.leagueclient"] = @"LeagueClient\Crashpad\reports",
+            ["crash.riotclient"] = @"Riot Client\Crashpad\reports",
+        };
+        foreach (var (id, rel) in added)
+        {
+            var def = Catalog.Find(id);
+            Assert.NotNull(def);
+            Assert.True(def!.DefaultSelected, id);
+            Assert.False(def.IsProtected || def.IsRisky, id);
+            Assert.Contains(def.Kind, new[] { CleanActionKind.DeleteFilesRecursiveKeepTree, CleanActionKind.DeleteDirectoryTree, CleanActionKind.DeleteContentsKeepDirectory });
+            Assert.True(policy.Evaluate(def, Path.Combine(f.Root, rel, "sample.txt"), f.Root).Allowed, id);
+            Assert.Equal(ItemState.SkippedProtected, policy.Evaluate(def, Path.Combine(f.Root, rel, "protected.dll"), f.Root).DenyState);
+        }
+        // 新增日志/缓存条目未引入通配，不会扩大 *.log/*.tmp/*.bak 白名单。
+        Assert.All(Catalog.Items.Where(i => added.ContainsKey(i.Id)), d => Assert.Null(d.SearchPattern));
     }
 }

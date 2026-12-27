@@ -475,7 +475,7 @@ public sealed class TuningTests
         using (var doc = JsonDocument.Parse(cli.Out.ToString()))
         {
             var r = doc.RootElement;
-            Assert.Equal("ClientTune", r.GetProperty("tool").GetString()); Assert.Equal("1.0", r.GetProperty("version").GetString());
+            Assert.Equal("ClientTune", r.GetProperty("tool").GetString()); Assert.Equal("1.1", r.GetProperty("version").GetString());
             Assert.Equal("disable-fullscreen-optimizations", r.GetProperty("module").GetString());
             Assert.Equal(clientDir, r.GetProperty("targetDirectory").GetString());
             Assert.Equal(gameDir, r.GetProperty("gameDirectory").GetString());

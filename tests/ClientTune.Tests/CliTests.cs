@@ -70,15 +70,15 @@ public class CliTests
         Assert.True(addon.GetProperty("exists").GetBoolean());
         Assert.Equal(2, addon.GetProperty("tier").GetInt32());
         Assert.False(addon.GetProperty("protected").GetBoolean());
-        foreach (var id in new[] { "addon.cross", "risky.wegame_launcher", "protected.tenprotect_tenio" })
+        Assert.Equal(37, items.Count);
+        foreach (var id in new[] { "addon.cross", "risky.wegame_launcher" })
         {
             var item = items.Single(i => i.GetProperty("id").GetString() == id);
             Assert.False(item.GetProperty("planned").GetBoolean());
             Assert.True(item.GetProperty("tier").GetInt32() >= 2);
         }
-        var research = items.Single(i => i.GetProperty("id").GetString() == "protected.tenprotect_tenio");
-        Assert.True(research.GetProperty("protected").GetBoolean());
-        Assert.False(research.GetProperty("supported").GetBoolean());
+        Assert.DoesNotContain(items, i => i.GetProperty("id").GetString()!.StartsWith("protected.", StringComparison.Ordinal));
+        Assert.All(items, i => Assert.False(i.GetProperty("protected").GetBoolean()));
         // 人类可读文本输出同样可用。
         var human = TestKit.NewCli(f);
         Assert.Equal(0, human.Processor.Run(new[] { "--dryrun", "--path=" + f.Root }));

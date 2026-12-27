@@ -239,7 +239,7 @@ public sealed class CliProcessor
         var others = scanned.Where(s => s.Exists && !s.Definition.IsProtected && s.Definition.Tier >= RiskTier.TencentAddons).ToList();
         if (others.Count > 0)
         {
-            o.WriteLine("Tier 2/3 条目（命令行不执行，请在图形界面逐项确认）：");
+            o.WriteLine("Tier 2/3 条目（命令行不执行，请在图形界面勾选并确认执行）：");
             foreach (var s in others)
             {
                 o.WriteLine($"  [Tier {(int)s.Definition.Tier}] {s.Definition.Id} {s.Definition.DisplayName}：{s.FileCount} 个文件，{FormatSize(s.Bytes)}");

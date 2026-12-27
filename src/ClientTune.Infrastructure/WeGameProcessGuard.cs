@@ -3,7 +3,7 @@ using ClientTune.Core;
 
 namespace ClientTune.Infrastructure;
 
-/// <summary>WeGame 进程守卫：只读枚举 wegame.exe，不结束进程。WeGame 条目均为日志/缓存 Tier 0/1，运行中允许清理，被占用文件会跳过；活动 pallas 日志由策略保留。</summary>
+/// <summary>WeGame 进程守卫：只读枚举 wegame.exe，不结束进程。Tier 0/1 日志/缓存运行中允许清理，被占用文件会跳过；Tier 2 下载器条目运行中由执行器整条跳过；活动 pallas 日志由策略保留。</summary>
 public sealed class WeGameProcessGuard : IProcessGuard
 {
     public static readonly string[] RelatedNames = { "wegame", "WeGameLauncher" };

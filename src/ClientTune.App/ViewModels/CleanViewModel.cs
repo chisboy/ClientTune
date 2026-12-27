@@ -19,18 +19,15 @@ public sealed class EvidenceBadge : ObservableObject
 public sealed class CleanItemViewModel : ObservableObject
 {
     private readonly Action<CleanItemViewModel> _selectionChanged;
-    private readonly Func<CleanItemViewModel, bool> _confirmRisky;
     private bool _isSelected;
-    private bool _acknowledged;
     private bool _clientRunning;
 
     public ScannedItem Scan { get; }
 
-    public CleanItemViewModel(ScannedItem scan, Action<CleanItemViewModel> selectionChanged, Func<CleanItemViewModel, bool> confirmRisky)
+    public CleanItemViewModel(ScannedItem scan, Action<CleanItemViewModel> selectionChanged)
     {
         Scan = scan;
         _selectionChanged = selectionChanged;
-        _confirmRisky = confirmRisky;
     }
 
     public CleanItemDefinition Definition => Scan.Definition;
@@ -39,28 +36,37 @@ public sealed class CleanItemViewModel : ObservableObject
     public string Description => Definition.Description;
     public string RelativePath => Definition.RelativePath;
     /// <summary>界面用路径说明：WeGame 根目录 *.log 的 RelativePath 为空串，需显示为可读位置。</summary>
-    public string DisplayPath => string.IsNullOrWhiteSpace(RelativePath) ? "安装根目录顶层（*.log，不递归）" : RelativePath;
+    public string DisplayPath
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(RelativePath)) return "根目录顶层 *.log";
+            return string.Join("；", RelativePath
+                .Split(';', StringSplitOptions.RemoveEmptyEntries)
+                .Select(p => p.Trim().Replace("{ProgramFilesX86}", "Program Files (x86)")));
+        }
+    }
     public string Consequence => Definition.Consequence;
     public bool IsRisky => Definition.IsRisky;
     public bool IsProtected => Definition.IsProtected;
     public bool IsSupported => Scan.Supported;
     public bool Exists => Scan.Exists;
-    // CleanExecutor 在检测到相关进程时拒绝所有 Tier 2/3 条目；选择阶段提前禁用，避免逐项确认后必然被跳过。
+    // CleanExecutor 在检测到相关进程时拒绝所有 Tier 2/3 条目；选择阶段提前禁用，避免勾选后执行时必然被跳过。
     public bool IsBlockedByRunningClient => _clientRunning && IsRisky && !IsProtected;
     public bool Selectable => Scan.Exists && Scan.Supported && !IsBlockedByRunningClient;
     public int Tier => (int)Definition.Tier;
     public string TierLabel => Tier switch { 0 => "日志与临时文件", 1 => "缓存与旧备份", 2 => "可选附加组件", _ => "可执行组件" };
-    public string RiskLabel => IsProtected ? "受保护 · 不清理" : !IsRisky ? "推荐清理 · 可还原" : IsBlockedByRunningClient ? "客户端运行中 · 暂不可选" : Tier == 3 ? "高级选项 · 默认不勾选" : "可选组件 · 默认不勾选";
+    public string RiskLabel => IsProtected ? "受保护，不清理" : !IsRisky ? "推荐清理，可还原" : IsBlockedByRunningClient ? "程序运行中，暂不可选" : Tier == 3 ? "高级项，默认不勾选" : "可选组件，默认不勾选";
     public string SelectionToolTip => IsProtected
-        ? "受保护内容仅展示，不清理"
+        ? "仅展示，不清理"
         : IsBlockedByRunningClient
-            ? "客户端或平台正在运行，此项暂不可选；退出后点「重新扫描」"
-            : "勾选后将清理此项；取消勾选则保留原样";
+            ? "客户端或平台运行中，退出后点「重新扫描」"
+            : "勾选后清理，取消则保留原样";
     public string SizeText => $"{UiFormat.Size(Scan.Bytes)} · {Scan.FileCount} 个文件";
     public string ConsequenceLabel => $"清理后：{Consequence}";
-    public string ProtectionReason => IsProtected ? "这是游戏安全相关文件，只展示，不清理。" : string.Empty;
+    public string ProtectionReason => IsProtected ? "游戏安全相关文件，仅展示，不清理。" : string.Empty;
     public string? Note => Scan.PermissionLimited ? "当前权限有限，大小可能偏小。" + (Scan.Note ?? string.Empty) : Scan.Note;
-    public string ExperimentTag => Definition.VersionSensitive ? "游戏更新后，此项内容可能变化，建议先预览" : string.Empty;
+    public string ExperimentTag => Definition.VersionSensitive ? "游戏更新后内容可能变化，清理前先预览" : string.Empty;
     /// <summary>推荐项与受保护项由分组表达，仅可选组保留逐项风险标签，避免同类标签重复堆叠。</summary>
     public bool ShowRiskTag => IsRisky && !IsProtected;
     public bool HasExtraTags => ShowRiskTag || ExperimentTag.Length > 0;
@@ -73,12 +79,6 @@ public sealed class CleanItemViewModel : ObservableObject
         {
             if (value == _isSelected) return;
             if (value && !Selectable) { OnPropertyChanged(); return; }
-            if (value && IsRisky && !_acknowledged)
-            {
-                _acknowledged = _confirmRisky(this);
-                if (!_acknowledged) { OnPropertyChanged(); return; }
-            }
-            if (!value) _acknowledged = false;
             _isSelected = value;
             OnPropertyChanged();
             _selectionChanged(this);
@@ -87,7 +87,6 @@ public sealed class CleanItemViewModel : ObservableObject
 
     public void ForceUnselect()
     {
-        _acknowledged = false;
         if (!_isSelected) return;
         _isSelected = false;
         OnPropertyChanged(nameof(IsSelected));
@@ -185,7 +184,7 @@ public sealed class CleanViewModel : ObservableObject
     private bool _wegameAvailable;
 
     public ObservableCollection<CleanItemViewModel> Items { get; } = new();
-    /// <summary>界面按推荐/可选/受保护分组展示；Items 为全部实际找到的条目，供选择、预览与清理共用。</summary>
+    /// <summary>界面按推荐/可选/受保护分组展示；Items 只包含扫描到存在的条目，按可勾选状态与风险排序，供选择、预览与清理共用。</summary>
     public ObservableCollection<CleanGroupViewModel> Groups { get; } = new();
     public ObservableCollection<EvidenceBadge> Evidence { get; } = new();
 
@@ -507,21 +506,27 @@ public sealed class CleanViewModel : ObservableObject
             var scanned = await Scanner.ScanAsync(root, Catalog.Items, progress, CancellationToken.None);
             Items.Clear();
             Groups.Clear();
-            // 只展示本次真实扫描到且存在的内容，不把不存在的默认项列为 0 B 灰行，避免“可整理”数量虚高、淹没可操作条目。未安装的可选组件仍由扫描器按平台规则决定可见性。
+            // 只展示扫描到存在的条目：未命中的目标不进入清单；已存在但暂不可选的条目仍展示，由 Selectable 禁用勾选。
+            var shown = new List<CleanItemViewModel>();
             foreach (var item in scanned)
             {
                 if (!item.Exists) continue;
-                var vm = new CleanItemViewModel(item, OnItemSelectionChanged, ConfirmRiskyItem) { IsWeGameVariant = IsWeGame };
+                var vm = new CleanItemViewModel(item, OnItemSelectionChanged) { IsWeGameVariant = IsWeGame };
                 vm.UpdateClientRunningState(IsClientRunning);
+                shown.Add(vm);
+            }
+            Items.Clear();
+            foreach (var vm in shown.OrderBy(DisplayPriority).ThenBy(i => i.Tier))
+            {
                 Items.Add(vm);
-                if (item.Supported && item.Definition.DefaultSelected) vm.ForceSelectWithoutPrompt();
+                if (vm.Scan.Supported && vm.Definition.DefaultSelected) vm.ForceSelectWithoutPrompt();
             }
             BuildGroups();
             EmptyMessage = Items.Count == 0 ? "扫描完成，没有发现可清理的内容。" : string.Empty;
             UpdateTotals();
             ProgressText = Items.Count == 0 ? "扫描完成：没有可清理的内容。" : $"扫描完成：找到 {Items.Count} 项，其中 {AvailableCount} 项可清理。";
             ProgressValue = 0;
-            _s.Log.Info("scan", $"扫描完成：root={root} existing={Items.Count} selectable={AvailableCount}");
+            _s.Log.Info("scan", $"扫描完成：root={root} shown={Items.Count} selectable={AvailableCount}");
         }
         catch (Exception ex)
         {
@@ -531,11 +536,14 @@ public sealed class CleanViewModel : ObservableObject
         finally { IsScanning = false; }
     }
 
+    /// <summary>当前可勾选的条目优先，其次为已存在但暂不可选；同层按风险等级升序。</summary>
+    private static int DisplayPriority(CleanItemViewModel item) => item.Selectable ? 0 : item.Exists ? 1 : 2;
+
     /// <summary>按用途与风险分组；仅推荐组默认展开，可选与受保护组只显示组头摘要，降低首屏纵向噪音。</summary>
     private void BuildGroups()
     {
         AddGroup("recommended", "推荐清理", "日志、缓存与旧备份，可还原", "success", Items.Where(i => !i.IsProtected && !i.IsRisky), expanded: true);
-        AddGroup("optional", "可选组件与高级项", "默认不勾选；逐项确认后加入清理", "warning", Items.Where(i => !i.IsProtected && i.IsRisky), expanded: false);
+        AddGroup("optional", "可选组件与高级项", "默认不勾选；勾选后加入清理", "warning", Items.Where(i => !i.IsProtected && i.IsRisky), expanded: false);
         AddGroup("protected", "受保护 · 仅展示", "游戏安全相关文件，仅展示，不清理", "neutral", Items.Where(i => i.IsProtected), expanded: false);
     }
 
@@ -545,7 +553,7 @@ public sealed class CleanViewModel : ObservableObject
         if (items.Count > 0) Groups.Add(new CleanGroupViewModel(key, title, subtitle, tone, items, expanded));
     }
 
-    /// <summary>全选推荐项：仅选实际存在且可勾选的推荐项；不代替用户确认可选组件，也不清除已勾选的可选项。</summary>
+    /// <summary>全选推荐项：仅选实际存在且可勾选的推荐项；不自动勾选可选组件，也不清除已勾选的可选项。</summary>
     private void SelectRecommended()
     {
         if (!CanInteract) return;
@@ -553,21 +561,12 @@ public sealed class CleanViewModel : ObservableObject
         UpdateTotals();
     }
 
-    /// <summary>取消所有勾选，含已逐项确认的可选项；同时复位保护规则与用户此前的风险确认。</summary>
+    /// <summary>取消所有勾选，含已勾选的可选组件与高级项。</summary>
     private void ClearSelection()
     {
         if (!CanInteract) return;
         foreach (var item in Items) item.ForceUnselect();
         UpdateTotals();
-    }
-
-    private bool ConfirmRiskyItem(CleanItemViewModel item)
-    {
-        string targets = string.Join(" ; ", Policy.GetTargetPaths(item.Definition, RootPath));
-        var row = new ConfirmationRow(item.DisplayName, targets, item.TierLabel, item.Consequence, item.ExperimentTag);
-        bool ok = _dialogs.ConfirmRiskyItem(row);
-        if (!ok) _s.Log.Info("confirm", $"用户取消勾选 Tier {(int)item.Definition.Tier} 条目", item.Id);
-        return ok;
     }
 
     private void OnItemSelectionChanged(CleanItemViewModel item)
@@ -581,8 +580,7 @@ public sealed class CleanViewModel : ObservableObject
         long bytes = selected.Sum(i => i.Scan.Bytes);
         int files = selected.Sum(i => i.Scan.FileCount);
         int high = selected.Count(i => i.IsRisky);
-        SelectionSummary = selected.Count == 0 ? "尚未选择清理内容" : IsWeGame
-            ? $"将清理 {selected.Count} 项，共 {files} 个文件（约 {UiFormat.Size(bytes)}），均可还原。"
+        SelectionSummary = selected.Count == 0 ? "尚未选择清理内容"
             : high == 0
                 ? $"将清理 {selected.Count} 项，共 {files} 个文件（约 {UiFormat.Size(bytes)}），均可还原。"
                 : $"将清理 {selected.Count} 项，共 {files} 个文件（约 {UiFormat.Size(bytes)}），其中 {high} 项为可选组件，均可还原。";
@@ -597,17 +595,17 @@ public sealed class CleanViewModel : ObservableObject
                 : !hasRecommended
                     ? hasBlockedRisky
                         ? "可选组件与高级项暂不可选。退出客户端或平台后点「重新扫描」。"
-                        : "只有可选组件与高级项，默认不勾选。展开分组，逐项确认后加入清理。"
+                        : "只有可选组件与高级项，默认不勾选。展开分组，按需勾选后加入清理。"
                     : hasBlockedRisky
                         ? "尚未勾选。点「全选推荐」选回日志、缓存与旧备份；可选组件与高级项暂不可选，退出后重新扫描。"
-                        : "尚未勾选。点「全选推荐」选回日志、缓存与旧备份，或展开分组逐项选择。";
+                        : "尚未勾选。点「全选推荐」选回日志、缓存与旧备份，或展开分组按需勾选。";
         }
         else
         {
-            TierSummary = IsWeGame
-                ? "已选日志、缓存等可重新生成的内容；被占用的文件会跳过，不会关闭游戏。"
-                : high > 0
-                    ? "已选日志、缓存、旧备份和可选组件。可选内容需逐项确认后才加入。"
+            TierSummary = high > 0
+                ? "已选日志、缓存、旧备份和可选组件，均可还原。"
+                : IsWeGame
+                    ? "已选日志、缓存等可重新生成的内容；被占用的文件会跳过，不会关闭游戏。"
                     : hasBlockedRisky
                         ? "推荐项已选中，可取消。可选组件与高级项暂不可选，退出后重新扫描。"
                         : "推荐项已选中，可取消；展开其他分组可查看可选组件。";
@@ -653,7 +651,7 @@ public sealed class CleanViewModel : ObservableObject
             sb.AppendLine($"• {e.Definition.DisplayName}（{e.FileCount} 个文件，约 {UiFormat.Size(e.Bytes)}）");
             sb.AppendLine("    位置：" + string.Join(" ; ", e.TargetPaths));
             sb.AppendLine("    清理后：" + e.Definition.Consequence);
-            if (e.Definition.VersionSensitive) sb.AppendLine("    注意：游戏更新后，此项内容可能变化，请先核对位置。");
+            if (e.Definition.VersionSensitive) sb.AppendLine("    注意：游戏更新后内容可能变化，清理前先核对位置。");
             sb.AppendLine();
         }
         sb.AppendLine("清理时，被占用、受保护和正在使用的文件会保留；不会关闭游戏或平台。");
@@ -668,7 +666,7 @@ public sealed class CleanViewModel : ObservableObject
         var rows = new List<ConfirmationRow>();
         foreach (var e in plan.Entries)
         {
-            rows.Add(new ConfirmationRow(e.Definition.DisplayName, string.Join(" ; ", e.TargetPaths), e.Definition.Tier switch { RiskTier.LogsAndTemp => "日志与临时文件", RiskTier.CachesAndBackups => "缓存与旧备份", RiskTier.TencentAddons => "可选附加组件", _ => "可执行组件" }, e.Definition.Consequence, e.Definition.VersionSensitive ? "游戏更新后，此项内容可能变化，请核对位置与影响" : null));
+            rows.Add(new ConfirmationRow(e.Definition.DisplayName, string.Join(" ; ", e.TargetPaths), e.Definition.Tier switch { RiskTier.LogsAndTemp => "日志与临时文件", RiskTier.CachesAndBackups => "缓存与旧备份", RiskTier.TencentAddons => "可选附加组件", _ => "可执行组件" }, e.Definition.Consequence, e.Definition.VersionSensitive ? "游戏更新后内容可能变化，清理前核对位置和影响" : null));
         }
         string summary = $"将清理选中的 {plan.Entries.Count} 项（共 {plan.TotalFiles} 个文件，约 {UiFormat.Size(plan.TotalBytes)}），文件先移入恢复中心，可还原，不会永久删除。不会关闭游戏或 WeGame。" + (plan.ContainsRisky ? "\n\n其中包含可选组件或可执行内容，可能影响部分功能。请先核对上方说明再继续。" : string.Empty);
         if (!_dialogs.ConfirmClean(plan.ContainsRisky ? "确认清理这些内容？包含可选组件" : "确认清理这些内容？", summary, rows, plan.ContainsRisky))

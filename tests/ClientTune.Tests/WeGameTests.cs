@@ -6,7 +6,7 @@ using Xunit;
 
 namespace ClientTune.Tests;
 
-/// <summary>WeGame 双平台策略回归：目录识别、19 项白名单、活动日志保留、只删文件保留目录结构、隔离恢复与 CLI。</summary>
+/// <summary>WeGame 双平台策略回归：目录识别、27 项白名单、活动日志保留、只删文件保留目录结构、隔离恢复与 CLI。</summary>
 public class WeGameTests
 {
     private static string MakeWeGameRoot(TempFixture f, string name = "WeGame 测试")
@@ -21,18 +21,26 @@ public class WeGameTests
     }
 
     [Fact]
-    public void Catalog_Has19WeGameItems_AllTier01_UniqueIds()
+    public void Catalog_Has27WeGameItems_MixedTiers_UniqueIds()
     {
         var cat = new WeGameCatalog();
-        Assert.Equal(19, cat.Items.Count);
-        Assert.Equal(19, cat.Items.Select(i => i.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.Equal(27, cat.Items.Count);
+        Assert.Equal(27, cat.Items.Select(i => i.Id).Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.All(cat.Items, i =>
         {
             Assert.StartsWith("wegame.", i.Id);
-            Assert.True(i.Tier <= RiskTier.CachesAndBackups);
-            Assert.True(i.DefaultSelected);
-            Assert.False(i.IsRisky);
-            Assert.StartsWith("参考项目 A", i.Source);
+            Assert.True(i.Tier <= RiskTier.TencentAddons);
+            if (i.Tier >= RiskTier.TencentAddons)
+            {
+                Assert.False(i.DefaultSelected);
+                Assert.True(i.IsRisky);
+            }
+            else
+            {
+                Assert.True(i.DefaultSelected);
+                Assert.False(i.IsRisky);
+            }
+            Assert.True(i.Source.StartsWith("参考项目 A", StringComparison.Ordinal) || i.Source.StartsWith("ClientTune 清理策略分析", StringComparison.Ordinal), i.Id + " 来源说明缺失");
             Assert.NotNull(cat.Find(i.Id));
         });
         var pallas = cat.Find("wegame.pallas_log")!;
@@ -40,8 +48,47 @@ public class WeGameTests
         Assert.Equal(@"apps\Pallas\log", pallas.RelativePath);
         Assert.Equal(CleanActionKind.DeleteDirectoryTree, cat.Find("wegame.json_db_backup")!.Kind);
         Assert.Equal(@"data\json_db\back_up\back_up", cat.Find("wegame.json_db_backup")!.RelativePath);
-        Assert.Equal(7, cat.Items.Count(i => i.Kind == CleanActionKind.DeleteFilesRecursiveKeepTree));
-        Assert.Equal(6, cat.Items.Count(i => i.Id.StartsWith("wegame.webview_", StringComparison.Ordinal)));
+        Assert.Equal(10, cat.Items.Count(i => i.Kind == CleanActionKind.DeleteFilesRecursiveKeepTree));
+        Assert.Equal(10, cat.Items.Count(i => i.Id.StartsWith("wegame.webview_", StringComparison.Ordinal)));
+        var teniodl = cat.Find("wegame.tcls_teniodl")!;
+        Assert.Equal(RiskTier.TencentAddons, teniodl.Tier);
+        Assert.Equal(CleanActionKind.DeleteContentsKeepDirectory, teniodl.Kind);
+        Assert.Equal(@"tcls\Tenio\TenioDL", teniodl.RelativePath);
+        Assert.True(teniodl.VersionSensitive);
+        Assert.False(teniodl.DefaultSelected);
+        Assert.True(teniodl.IsRisky);
+    }
+
+    [Fact]
+    public void NewWeGameEntries_ScanTLogAndWebViewExtensionCaches_WithProtectedFilesSkipped()
+    {
+        using var f = new TempFixture();
+        string wg = MakeWeGameRoot(f);
+        string webView = @"apps\Pallas\tp_deps\webview_user_data\EBWebView";
+        TempFixture.Write(wg, @"apps\Pallas\TLog\p.log", "p");
+        TempFixture.Write(wg, @"apps\Pallas\TLog\blocked.dll", "dll");
+        TempFixture.Write(wg, @"apps\Rail\TLog\r.log", "r");
+        TempFixture.Write(wg, @"apps\Cross\TLog\c.log", "c");
+        TempFixture.Write(wg, webView + @"\Default\DawnCache\d.bin", "d");
+        TempFixture.Write(wg, webView + @"\Default\DawnGraphiteCache\g.bin", "g");
+        TempFixture.Write(wg, webView + @"\Default\DawnWebGPUCache\w.bin", "w");
+        TempFixture.Write(wg, webView + @"\Default\Media Cache\m.bin", "m");
+
+        var policy = new WeGamePathPolicy(f.Env);
+        var scanner = new Scanner(policy);
+        var cat = new WeGameCatalog();
+        var scanned = scanner.ScanAsync(wg, cat.Items).GetAwaiter().GetResult();
+        var ids = new[] { "wegame.pallas_tlog", "wegame.rail_tlog", "wegame.cross_tlog", "wegame.webview_dawn_cache", "wegame.webview_dawn_graphite_cache", "wegame.webview_dawn_webgpu_cache", "wegame.webview_media_cache" };
+        foreach (string id in ids)
+        {
+            var item = scanned.Single(s => s.Definition.Id == id);
+            Assert.True(item.Exists, id);
+            Assert.True(item.Definition.DefaultSelected, id);
+            Assert.False(item.Definition.IsProtected || item.Definition.IsRisky, id);
+        }
+        var pallasTlog = scanned.Single(s => s.Definition.Id == "wegame.pallas_tlog");
+        Assert.Equal(1, pallasTlog.FileCount); // protected DLL not counted
+        Assert.True(policy.Evaluate(cat.Find("wegame.pallas_tlog")!, Path.Combine(wg, @"apps\Pallas\TLog\blocked.dll"), wg).DenyState == ItemState.SkippedProtected);
     }
 
     [Fact]
@@ -178,6 +225,42 @@ public class WeGameTests
     }
 
     [Fact]
+    public void TenioDl_IsTier2_GuardedWhileWeGameRuns_AndProtectedDllIsKept()
+    {
+        using var f = new TempFixture();
+        string wg = MakeWeGameRoot(f);
+        TempFixture.Write(wg, @"tcls\Tenio\TenioDL\cache.dat", "cache");
+        TempFixture.Write(wg, @"tcls\Tenio\TenioDL\module.dll", "MZ");
+        TempFixture.Write(wg, @"tcls\TenProtect\Tenio\keep.dat", "keep");
+        var policy = new WeGamePathPolicy(f.Env);
+        var def = new WeGameCatalog().Find("wegame.tcls_teniodl")!;
+        string cache = Path.Combine(wg, @"tcls\Tenio\TenioDL\cache.dat");
+        Assert.True(policy.Evaluate(def, cache, wg).Allowed);
+        Assert.Equal(ItemState.SkippedProtected, policy.Evaluate(def, Path.Combine(wg, @"tcls\Tenio\TenioDL\module.dll"), wg).DenyState);
+        Assert.False(policy.Evaluate(def, Path.Combine(wg, @"tcls\TenProtect\Tenio\keep.dat"), wg).Allowed);
+
+        var scanned = new Scanner(policy).ScanAsync(wg, new[] { def }).GetAwaiter().GetResult().Single();
+        Assert.True(scanned.Exists);
+        Assert.Equal(1, scanned.FileCount);
+        var entry = new PlannedEntry(def, policy.GetTargetPaths(def, wg), scanned.Bytes, scanned.FileCount);
+        var plan = new CleanPlan(wg, new[] { entry }, RiskTier.TencentAddons);
+        var store = new QuarantineStore(Path.Combine(f.BaseDir, "q-wg-tier2"), new PathPolicy(f.Env), new FixedTimeProvider(), "Local\\ClientTuneTests_" + Guid.NewGuid().ToString("N"));
+        var runningGuard = new FakeGuard();
+        runningGuard.Processes.Add(new RunningProcessInfo("wegame", 1234, wg));
+        var skipped = TestKit.Run(plan, store, policy, runningGuard, time: new FixedTimeProvider());
+        Assert.Equal(0, skipped.Succeeded);
+        Assert.True(skipped.SkippedNotAllowed >= 1);
+        Assert.True(File.Exists(cache));
+
+        var applied = TestKit.Run(plan, store, policy, new FakeGuard(), time: new FixedTimeProvider());
+        Assert.Equal(1, applied.Succeeded);
+        Assert.False(File.Exists(cache));
+        Assert.True(File.Exists(Path.Combine(wg, @"tcls\Tenio\TenioDL\module.dll")));
+        Assert.True(Directory.Exists(Path.Combine(wg, @"tcls\Tenio\TenioDL")));
+        Assert.True(File.Exists(Path.Combine(wg, @"tcls\TenProtect\Tenio\keep.dat")));
+    }
+
+    [Fact]
     public void ScanExecuteRestore_WeGame_KeepsActiveLogsAndDirectoryTree()
     {
         using var f = new TempFixture();
@@ -310,7 +393,7 @@ public class WeGameTests
             Assert.Equal("wegame", root.GetProperty("rootEvidence").GetProperty("platform").GetString());
             Assert.Equal("wgcore.dll", root.GetProperty("rootEvidence").GetProperty("launcherEntryKind").GetString());
             Assert.True(root.GetProperty("rootEvidence").GetProperty("passed").GetBoolean());
-            Assert.Equal(19, root.GetProperty("totals").GetProperty("scannedItems").GetInt32());
+            Assert.Equal(27, root.GetProperty("totals").GetProperty("scannedItems").GetInt32());
             Assert.True(root.GetProperty("totals").GetProperty("plannedItems").GetInt32() >= 5);
             var pallas = root.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("id").GetString() == "wegame.pallas_log");
             Assert.Equal(2, pallas.GetProperty("fileCount").GetInt32());

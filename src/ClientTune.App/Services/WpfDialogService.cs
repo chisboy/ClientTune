@@ -29,12 +29,6 @@ public sealed class WpfDialogService : IDialogService
         return dlg.ShowDialog() == true;
     }
 
-    public bool ConfirmRiskyItem(ConfirmationRow row)
-    {
-        var dlg = new ConfirmDialog("确认加入此项", $"此项为附加组件或可执行内容，不在默认清理范围内，清理后可能影响部分游戏功能。\n\n确认后只加入本次清单，开始清理前还会再次确认。", new[] { row }, true, "确认风险，加入清单") { Owner = Owner };
-        return dlg.ShowDialog() == true;
-    }
-
     public bool ConfirmPermanentDelete(string title, string message)
     {
         var dlg = new ConfirmDialog(title, message, Array.Empty<ConfirmationRow>(), false, title == "永久清空恢复中心" ? "永久清空，无法恢复" : title == "清除本机日志与缓存" ? "确认清除" : "确认") { Owner = Owner };
@@ -49,4 +43,3 @@ public sealed class WpfDialogService : IDialogService
         return result;
     }
 }
-

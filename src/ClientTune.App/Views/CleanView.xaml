@@ -142,14 +142,14 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 可清理清单：先批量操作，再按风险分组；可选与受保护组默认收起。 -->
+                <!-- 可清理清单：先批量操作，再按风险分组；可选组默认收起。 -->
                 <Border Style="{StaticResource Card}" Padding="18,15">
                     <StackPanel>
                         <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel>
                                 <TextBlock Text="找到的内容" Style="{StaticResource Text.Section}"/>
-                                <TextBlock Text="只列出实际存在的内容。推荐项默认勾选，可取消；其他分组按需展开。" Style="{StaticResource Text.Help}" FontSize="11.5" Margin="0,4,0,0"/>
+                                <TextBlock Text="只列出扫描到的条目；当前可清理的排在前面，其余靠后，同一层级内按风险从低到高排列。推荐项默认勾选，可取消；其他分组按需展开。" Style="{StaticResource Text.Help}" FontSize="11.5" Margin="0,4,0,0"/>
                             </StackPanel>
                             <Border Grid.Column="1" Style="{StaticResource TagAccent}" VerticalAlignment="Center"><TextBlock Text="{Binding FoundSummaryText}" FontSize="11.5" Foreground="{DynamicResource Brush.Accent}" FontWeight="SemiBold"/></Border>
                         </Grid>
@@ -158,8 +158,8 @@
                             <Grid>
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button Content="全选推荐" Command="{Binding SelectRecommendedCommand}" Style="{StaticResource ButtonSmall}" ToolTip="勾选全部推荐项；不勾选可选组件，也不取消已确认的可选项"/>
-                                    <Button Content="取消全选" Command="{Binding ClearSelectionCommand}" Style="{StaticResource ButtonSmall}" Margin="7,0,0,0" ToolTip="取消全部勾选；再次勾选可选组件时仍需逐项确认"/>
+                                    <Button Content="全选推荐" Command="{Binding SelectRecommendedCommand}" Style="{StaticResource ButtonSmall}" ToolTip="勾选全部推荐项；不勾选可选组件，也不取消已勾选的可选项"/>
+                                    <Button Content="取消全选" Command="{Binding ClearSelectionCommand}" Style="{StaticResource ButtonSmall}" Margin="7,0,0,0" ToolTip="取消全部勾选"/>
                                 </StackPanel>
                                 <Button Grid.Column="1" Content="重新扫描" Command="{Binding RescanCommand}" Style="{StaticResource ButtonSoft}" MinHeight="30" Padding="12,5" FontSize="12" ToolTip="重新只读扫描当前位置，不移动或删除文件"/>
                             </Grid>

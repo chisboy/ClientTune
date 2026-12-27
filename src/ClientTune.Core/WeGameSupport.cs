@@ -112,57 +112,81 @@ public sealed class WeGameRootDetector : IRootDetector
     }
 }
 
-/// <summary>WeGame 清理条目表（19 项；编号与参考项目 docs/清理范围与判定规则.md 的 WeGame 表对应）。</summary>
+/// <summary>WeGame 清理条目表（27 项；原 19 项编号与参考项目规则对应，8 项为 ClientTune 只读分析补充，统一与 docs/清理范围与判定规则.md 同步维护）。</summary>
 public sealed class WeGameCatalog : IItemCatalog
 {
     private const string WebViewRoot = @"apps\Pallas\tp_deps\webview_user_data\EBWebView";
     public static readonly IReadOnlyList<CleanItemDefinition> BuiltIn = new CleanItemDefinition[]
     {
-        // 1-6：日志型条目，只移走文件、保留目录结构（pallas 活动日志在策略中按名称排除）
-        new("wegame.log", "WeGame 客户端日志", "移除 WeGame 根目录 log 下的文件，保留目录结构。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, "log", null, true, false,
-            "参考项目 A（LOL-WeGame-Cleanup-Tool）", "只移除日志文件，保留目录；运行时会重新生成。"),
-        new("wegame.tlog", "WeGame 诊断日志", "移除 WeGame 根目录 TLog 下的诊断日志，保留目录结构。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, "TLog", null, true, false,
-            "参考项目 A", "只移除诊断日志，保留目录；下次运行重新生成。"),
-        new("wegame.pallas_log", "商城组件历史日志（Pallas）", @"清空 apps\Pallas\log 下的历史滚动日志；保留正在写入的 pallas.tlg 与 pallas_app.tlg。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"apps\Pallas\log", null, true, true,
-            "参考项目 A", "清空历史滚动日志；活动日志 pallas.tlg、pallas_app.tlg 保留，目录结构不变。"),
-        new("wegame.rail_log", "Rail 组件日志", @"移除 apps\Rail\log 下的日志，保留目录结构。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"apps\Rail\log", null, true, true,
-            "参考项目 A", "只移除 Rail 组件日志，保留目录；下次运行重新生成。"),
-        new("wegame.cross_log", "WeGame 腾讯组件日志", @"移除 apps\Cross\Log 下的日志，保留目录结构。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"apps\Cross\Log", null, true, false,
-            "参考项目 A", "只移除 Cross 组件日志，保留目录；下次运行重新生成。"),
-        new("wegame.tcls_tlog", "WeGame 登录组件诊断日志", @"移除 tcls\TLog 下的诊断日志，保留目录结构。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"tcls\TLog", null, true, false,
-            "参考项目 A", "只移除登录组件 tcls 的诊断日志，不触碰 TenProtect 等保护目录。"),
-        // 7-8：更新/商城缓存整目录
-        new("wegame.tiny_cache", "WeGame 更新缓存", "整个 tiny_cache 目录（下载缓存，可重建）。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, "tiny_cache", null, true, false,
-            "参考项目 A", "移除更新缓存，下次更新需重新下载。"),
-        new("wegame.pallas_tiny_cache", "商城组件缓存（Pallas）", @"移除整个 apps\Pallas\tiny_cache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, @"apps\Pallas\tiny_cache", null, true, true,
-            "参考项目 A", "只移除商城组件的 tiny_cache 缓存，不触碰 Pallas 主体与 Data。"),
-        // 9：根目录 *.log，非递归
-        new("wegame.root_logs", "WeGame 根目录启动日志", "只处理 WeGame 根目录顶层的 *.log 文件，不递归。", RiskTier.LogsAndTemp, CleanActionKind.DeleteMatchingFiles, "", "*.log", true, false,
-            "参考项目 A", "只移除顶层 *.log，不影响子目录和程序文件。"),
-        // 10-11：单文件
-        new("wegame.update_tmp", "WeGame 更新临时文件", "只处理更新残留文件 update.tmp。", RiskTier.LogsAndTemp, CleanActionKind.MoveSingleFile, "update.tmp", null, true, false,
-            "参考项目 A", "移除更新临时文件，不影响已安装组件。"),
-        new("wegame.mmog_backup", "WeGame 旧配置备份", "只处理旧配置备份 mmog_data.xml.bak。", RiskTier.CachesAndBackups, CleanActionKind.MoveSingleFile, "mmog_data.xml.bak", null, true, false,
-            "参考项目 A", "移除旧配置备份，当前 mmog_data.xml 不受影响，可还原。"),
-        // 12：游戏库重复备份（保留第一层 back_up）
-        new("wegame.json_db_backup", "游戏库重复备份（第三层起）", @"移除 data\json_db\back_up\back_up 整个目录，保留第一层 back_up 和 json_db 当前数据。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, @"data\json_db\back_up\back_up", null, true, true,
-            "参考项目 A", "只移除重复的备份目录，保留 data\\json_db 当前数据与第一层 back_up，可还原。"),
-        // 13：登录页广告缓存
-        new("wegame.login_ad", "登录页广告缓存", @"移除 tpf_ui\res\dl\local_login_ad 下的缓存文件，保留目录结构。", RiskTier.CachesAndBackups, CleanActionKind.DeleteFilesRecursiveKeepTree, @"tpf_ui\res\dl\local_login_ad", null, true, true,
-            "参考项目 A", "只移除登录页广告缓存，不动 tpf_ui 资源包。"),
-        // 14-19：内嵌 WebView 缓存整目录
-        new("wegame.webview_cache", "内嵌浏览器缓存（Cache）", @"移除 EBWebView\Default\Cache 整个目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\Default\Cache", null, true, true,
-            "参考项目 A", "只移除内嵌浏览器缓存；Cookies、Local Storage 不在清理范围，首次打开页面可能稍慢。"),
-        new("wegame.webview_code_cache", "内嵌浏览器代码缓存（Code Cache）", @"移除 EBWebView\Default\Code Cache 整个目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\Default\Code Cache", null, true, true,
-            "参考项目 A", "移除脚本代码缓存，会重新生成，不影响登录状态。"),
-        new("wegame.webview_gpu_shader_cache", "内嵌浏览器着色器缓存（GrShaderCache）", @"移除 EBWebView\GrShaderCache 整个目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\GrShaderCache", null, true, true,
-            "参考项目 A", "只移除 WeGame 内嵌浏览器的 GPU 着色器缓存，不是游戏 Game\\DATA 的 ShaderCache 资源。"),
-        new("wegame.webview_component_cache", "内嵌浏览器组件缓存（component_crx_cache）", @"移除 EBWebView\component_crx_cache 整个目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\component_crx_cache", null, true, true,
-            "参考项目 A", "移除组件缓存，会按需重新获取，不影响账号配置。"),
-        new("wegame.webview_shader_cache", "内嵌浏览器着色器缓存（ShaderCache）", @"移除 EBWebView\ShaderCache 整个目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\ShaderCache", null, true, true,
-            "参考项目 A", "只移除 WeGame 内嵌浏览器的 ShaderCache，不触碰游戏完整性校验文件或反作弊组件。"),
-        new("wegame.webview_gpu_cache", "内嵌浏览器 GPU 缓存（GPUCache）", @"移除 EBWebView\Default\GPUCache 整个目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\Default\GPUCache", null, true, true,
-            "参考项目 A", "移除 GPU 缓存，会重新生成，不影响登录状态。"),
+        // 日志型条目只移走文件、保留目录结构（pallas 活动日志在策略中按名称排除）
+        new("wegame.log", "WeGame 客户端日志", "清理根目录 log 下的日志文件。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, "log", null, true, false,
+            "参考项目 A（LOL-WeGame-Cleanup-Tool）", "日志会在下次运行时重新生成。"),
+        new("wegame.tlog", "WeGame 诊断日志", "清理根目录 TLog 下的诊断日志。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, "TLog", null, true, false,
+            "参考项目 A", "诊断日志会在下次运行时重新生成。"),
+        new("wegame.pallas_log", "Pallas 历史日志", "清理 apps\\Pallas\\log 下的历史日志。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"apps\Pallas\log", null, true, true,
+            "参考项目 A", "活动日志 pallas.tlg 和 pallas_app.tlg 不受影响。"),
+        new("wegame.rail_log", "Rail 日志", "清理 apps\\Rail\\log 下的日志文件。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"apps\Rail\log", null, true, true,
+            "参考项目 A", "日志会在下次运行时重新生成。"),
+        new("wegame.cross_log", "Cross 日志", "清理 apps\\Cross\\Log 下的日志文件。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"apps\Cross\Log", null, true, false,
+            "参考项目 A", "日志会在下次运行时重新生成。"),
+        new("wegame.tcls_tlog", "TCLS 诊断日志", "清理 tcls\\TLog 下的诊断日志。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"tcls\TLog", null, true, false,
+            "参考项目 A", "诊断日志会在下次启动时重新生成。"),
+        // 路径：R_W\tcls\Tenio\TenioDL（递归下载器缓存/模块）；清理后：下载与更新可能异常，更新时可能重建；不触碰 TenProtect；Tier 2 在 WeGame/WeGameLauncher 运行中由进程守卫整条跳过，关闭后被占用文件仍跳过。
+        new("wegame.tcls_teniodl", "TCLS TenioDL 下载器", "清空 tcls\\Tenio\\TenioDL 目录。", RiskTier.TencentAddons, CleanActionKind.DeleteContentsKeepDirectory, @"tcls\Tenio\TenioDL", null, true, true,
+            "ClientTune 清理策略分析", "下载或更新可能异常，更新时可能恢复。"),
+        // 路径：R_W\apps\Pallas\TLog（递归诊断日志）；清理后：Pallas 商城组件日志重新生成；保留目录结构，不触碰 Pallas 主体与 Data；Tier 0 运行中仍可清理，被占用文件跳过。
+        new("wegame.pallas_tlog", "Pallas 诊断日志", "清理 apps\\Pallas\\TLog 下的诊断日志。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"apps\Pallas\TLog", null, true, true,
+            "ClientTune 清理策略分析", "诊断日志会在下次运行时重新生成。"),
+        // 路径：R_W\apps\Rail\TLog（递归诊断日志）；清理后：Rail 组件日志重新生成；保留目录结构，不触碰 Rail 程序体；Tier 0 运行中仍可清理，被占用文件跳过。
+        new("wegame.rail_tlog", "Rail 诊断日志", "清理 apps\\Rail\\TLog 下的诊断日志。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"apps\Rail\TLog", null, true, true,
+            "ClientTune 清理策略分析", "诊断日志会在下次运行时重新生成。"),
+        // 路径：R_W\apps\Cross\TLog（递归诊断日志）；清理后：Cross 组件诊断日志重新生成；保留目录结构，不触碰 Cross 程序体；Tier 0 运行中仍可清理，被占用文件跳过。
+        new("wegame.cross_tlog", "Cross 诊断日志", "清理 apps\\Cross\\TLog 下的诊断日志。", RiskTier.LogsAndTemp, CleanActionKind.DeleteFilesRecursiveKeepTree, @"apps\Cross\TLog", null, true, true,
+            "ClientTune 清理策略分析", "诊断日志会在下次运行时重新生成。"),
+        // 10-11：更新/商城缓存整目录
+        new("wegame.tiny_cache", "WeGame 更新缓存", "移除 tiny_cache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, "tiny_cache", null, true, false,
+            "参考项目 A", "下次更新时需重新下载。"),
+        new("wegame.pallas_tiny_cache", "Pallas 缓存", "移除 apps\\Pallas\\tiny_cache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, @"apps\Pallas\tiny_cache", null, true, true,
+            "参考项目 A", "缓存会重新生成。"),
+        // 12：根目录 *.log，非递归
+        new("wegame.root_logs", "WeGame 根目录日志", "清理根目录顶层 *.log 文件。", RiskTier.LogsAndTemp, CleanActionKind.DeleteMatchingFiles, "", "*.log", true, false,
+            "参考项目 A", "只影响顶层日志，子目录和程序文件不受影响。"),
+        // 13-14：单文件
+        new("wegame.update_tmp", "WeGame 更新临时文件", "移除根目录下的 update.tmp。", RiskTier.LogsAndTemp, CleanActionKind.MoveSingleFile, "update.tmp", null, true, false,
+            "参考项目 A", "已安装组件不受影响。"),
+        new("wegame.mmog_backup", "WeGame 旧配置备份", "移除根目录下的 mmog_data.xml.bak。", RiskTier.CachesAndBackups, CleanActionKind.MoveSingleFile, "mmog_data.xml.bak", null, true, false,
+            "参考项目 A", "当前 mmog_data.xml 不受影响，备份已移入恢复中心。"),
+        // 15：游戏库重复备份（保留第一层 back_up）
+        new("wegame.json_db_backup", "游戏库重复备份", "移除 data\\json_db\\back_up\\back_up 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, @"data\json_db\back_up\back_up", null, true, true,
+            "参考项目 A", "只清理重复备份，目录已移入恢复中心。"),
+        // 16：登录页广告缓存
+        new("wegame.login_ad", "登录页广告缓存", "清理 tpf_ui\\res\\dl\\local_login_ad 下的缓存文件。", RiskTier.CachesAndBackups, CleanActionKind.DeleteFilesRecursiveKeepTree, @"tpf_ui\res\dl\local_login_ad", null, true, true,
+            "参考项目 A", "缓存会重新生成，资源包不受影响。"),
+        // 17-26：内嵌 WebView 缓存整目录
+        new("wegame.webview_cache", "内嵌浏览器缓存（Cache）", "移除 EBWebView\\Default\\Cache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\Default\Cache", null, true, true,
+            "参考项目 A", "缓存会重新生成，首次打开页面稍慢。"),
+        new("wegame.webview_code_cache", "内嵌浏览器代码缓存（Code Cache）", "移除 EBWebView\\Default\\Code Cache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\Default\Code Cache", null, true, true,
+            "参考项目 A", "缓存会重新生成，不影响登录状态。"),
+        new("wegame.webview_gpu_shader_cache", "内嵌浏览器 GPU 着色器缓存（GrShaderCache）", "移除 EBWebView\\GrShaderCache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\GrShaderCache", null, true, true,
+            "参考项目 A", "缓存会重新生成，不影响游戏资源文件。"),
+        new("wegame.webview_component_cache", "内嵌浏览器组件缓存（component_crx_cache）", "移除 EBWebView\\component_crx_cache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\component_crx_cache", null, true, true,
+            "参考项目 A", "组件会按需重新下载，不影响账号配置。"),
+        new("wegame.webview_shader_cache", "内嵌浏览器着色器缓存（ShaderCache）", "移除 EBWebView\\ShaderCache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\ShaderCache", null, true, true,
+            "参考项目 A", "只影响 WebView 缓存，不涉及游戏 ShaderCache。"),
+        new("wegame.webview_gpu_cache", "内嵌浏览器 GPU 缓存（GPUCache）", "移除 EBWebView\\Default\\GPUCache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\Default\GPUCache", null, true, true,
+            "参考项目 A", "缓存会重新生成，不影响登录状态。"),
+        // 路径：W\Default\DawnCache（整树 GPU 派生缓存）；清理后：WebView 首次渲染稍慢并重新生成；不影响登录状态；Tier 1 运行中仍可清理，被占用文件跳过。
+        new("wegame.webview_dawn_cache", "内嵌浏览器 Dawn 缓存（DawnCache）", "移除 EBWebView\\Default\\DawnCache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\Default\DawnCache", null, true, true,
+            "ClientTune 清理策略分析", "缓存会重新生成，首次渲染稍慢。"),
+        // 路径：W\Default\DawnGraphiteCache（整树 GPU 派生缓存）；清理后：WebView 首次渲染稍慢并重新生成；不影响登录状态；Tier 1 运行中仍可清理，被占用文件跳过。
+        new("wegame.webview_dawn_graphite_cache", "内嵌浏览器 Dawn Graphite 缓存（DawnGraphiteCache）", "移除 EBWebView\\Default\\DawnGraphiteCache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\Default\DawnGraphiteCache", null, true, true,
+            "ClientTune 清理策略分析", "缓存会重新生成，首次渲染稍慢。"),
+        // 路径：W\Default\DawnWebGPUCache（整树 GPU 派生缓存）；清理后：WebView 首次渲染稍慢并重新生成；不影响登录状态；Tier 1 运行中仍可清理，被占用文件跳过。
+        new("wegame.webview_dawn_webgpu_cache", "内嵌浏览器 Dawn WebGPU 缓存（DawnWebGPUCache）", "移除 EBWebView\\Default\\DawnWebGPUCache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\Default\DawnWebGPUCache", null, true, true,
+            "ClientTune 清理策略分析", "缓存会重新生成，首次渲染稍慢。"),
+        // 路径：W\Default\Media Cache（整树媒体缓存）；清理后：WebView 音视频首次播放重新缓冲并稍慢；不影响账号配置；Tier 1 运行中仍可清理，被占用文件跳过。
+        new("wegame.webview_media_cache", "内嵌浏览器媒体缓存（Media Cache）", "移除 EBWebView\\Default\\Media Cache 目录。", RiskTier.CachesAndBackups, CleanActionKind.DeleteDirectoryTree, WebViewRoot + @"\Default\Media Cache", null, true, true,
+            "ClientTune 清理策略分析", "缓存会重新生成，首次播放稍慢。"),
     };
 
     private readonly Dictionary<string, CleanItemDefinition> _index = BuiltIn.ToDictionary(i => i.Id, StringComparer.OrdinalIgnoreCase);
@@ -176,7 +200,6 @@ public sealed class WeGamePathPolicy : IPathPolicy
     public const string PallasLogId = "wegame.pallas_log";
     public static readonly string[] ActivePallasLogNames = { "pallas.tlg", "pallas_app.tlg" };
 
-    private static readonly string[] ProtectedExtensions = { ".dll", ".exe", ".wad", ".wad.client", ".vfs" };
     private readonly PathPolicy _base;
 
     public WeGamePathPolicy(ISystemEnvironment env) { _base = new PathPolicy(env); }
@@ -196,17 +219,14 @@ public sealed class WeGamePathPolicy : IPathPolicy
     private List<string> GetTargetPathsNormalized(CleanItemDefinition definition, string normRoot)
     {
         var results = new List<string>();
-        // 空 RelativePath 表示根目录本身（用于根目录顶层 *.log 通配条目）。
-        string[] segments = string.IsNullOrWhiteSpace(definition.RelativePath) ? new[] { string.Empty } : definition.RelativePath.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        foreach (var rawSeg in segments)
+        // 空 RelativePath 表示根目录本身（WeGame 根目录顶层 *.log 通配条目的枚举门）。
+        if (string.IsNullOrWhiteSpace(definition.RelativePath))
         {
-            if (Path.IsPathRooted(rawSeg) || rawSeg.Split('\\', '/').Any(s => s == "..")) continue;
-            string combined;
-            try { combined = Path.GetFullPath(Path.Combine(normRoot, rawSeg)); } catch { continue; }
-            combined = combined.TrimEnd('\\');
-            if (!PathPolicy.IsSameOrInside(combined, normRoot)) continue;
-            results.Add(combined);
+            results.Add(normRoot);
+            return results;
         }
+        // 非空路径复用英雄联盟的声明目标规范化逻辑：拒绝绝对路径与 .. 穿越。
+        PathPolicy.AppendDeclaredTargets(definition.RelativePath, normRoot, results);
         return results;
     }
 
@@ -214,7 +234,7 @@ public sealed class WeGamePathPolicy : IPathPolicy
     {
         if (definition.IsProtected) return ProtectionVerdict.Deny(ItemState.SkippedProtected, "RESEARCH_ITEM", "受保护的研究项，不执行");
         if (definition.Kind == CleanActionKind.ReplaceWithPlaceholder) return ProtectionVerdict.Deny(ItemState.SkippedNotAllowed, "PLACEHOLDER_DISABLED", "占位文件方案默认不启用");
-        if (definition.Kind == CleanActionKind.DeleteMatchingFiles && (string.IsNullOrEmpty(definition.SearchPattern) || !ItemCatalog.AllowedPatterns.Contains(definition.SearchPattern)))
+        if (definition.Kind == CleanActionKind.DeleteMatchingFiles && !PathPolicy.IsAllowedPattern(definition.SearchPattern))
             return ProtectionVerdict.Deny(ItemState.SkippedNotAllowed, "PATTERN_NOT_ALLOWED", "通配模式不在允许清单内");
         string? normRoot = _base.NormalizeRoot(root);
         if (normRoot == null) return ProtectionVerdict.Deny(ItemState.SkippedOutOfRoot, "INVALID_ROOT", "WeGame 根无效");
@@ -256,9 +276,9 @@ public sealed class WeGamePathPolicy : IPathPolicy
     private static bool IsProtectedWeGamePath(string full, string normRoot, out string code, out string msg)
     {
         string name = Path.GetFileName(full);
-        if (name.StartsWith("ShaderCache", StringComparison.OrdinalIgnoreCase))
+        if (PathPolicy.IsShaderCacheName(name))
         { code = "PROTECTED_SHADERCACHE"; msg = "ShaderCache 系列文件受保护：" + name; return true; }
-        foreach (var ext in ProtectedExtensions)
+        foreach (var ext in PathPolicy.ProtectedExtensions)
         {
             if (name.EndsWith(ext, StringComparison.OrdinalIgnoreCase)) { code = "PROTECTED_EXTENSION"; msg = "受保护的文件类型：" + name; return true; }
         }
